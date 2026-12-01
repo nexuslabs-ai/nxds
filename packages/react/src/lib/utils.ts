@@ -16,7 +16,6 @@ export const NXDS_THEME_SCALES = {
   radius: ['base'],
   ease: ['enter', 'exit', 'move'],
   shadow: ['base', 'inner'],
-  animate: ['progress-indeterminate'],
 } satisfies Partial<Record<DefaultThemeGroupIds, string[]>>;
 
 /**

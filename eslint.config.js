@@ -7,36 +7,17 @@ import jsxA11yPlugin from 'eslint-plugin-jsx-a11y';
 import reactPlugin from 'eslint-plugin-react';
 import reactHooksPlugin from 'eslint-plugin-react-hooks';
 import simpleImportSort from 'eslint-plugin-simple-import-sort';
-import pluginVue from 'eslint-plugin-vue';
-import vueA11yPlugin from 'eslint-plugin-vuejs-accessibility';
 import globals from 'globals';
 import path from 'node:path';
 import tseslint from 'typescript-eslint';
-import vueParser from 'vue-eslint-parser';
 
 function repoPath(relativePath) {
   return path.join(import.meta.dirname, relativePath);
 }
 
-// packages/react-18 is generated from packages/react and lints the same way.
-function reactSources(...globs) {
-  return ['packages/react', 'packages/react-18'].flatMap((root) =>
-    globs.map((glob) => `${root}/${glob}`)
-  );
-}
-
-const docsSkippedChecks = [
-  'rawFontWeight',
-  'rawLineHeight',
-  'rawLetterSpacing',
-  'densityIconSize',
-  'unstrokedIcon',
-  'plainIconSize',
-];
-
 const radiusBaseConsumer = String.raw`/rounded(?:-[a-z]{1,2})?-base\b|radius-base/`;
 const radiusBaseMessage =
-  'Only Button consumes --nx-radius-base (rounded-base). Use another radius token, or update apps/docs/content/theming/overrides.mdx if this component should follow the base override.';
+  'Only Button consumes --nx-radius-base (rounded-base). Use another radius token.';
 
 export default tseslint.config(
   // Global ignores
@@ -56,9 +37,6 @@ export default tseslint.config(
       '**/build/**',
       '**/out/**',
       '**/.wrangler/**',
-      // Standalone consumer examples — self-contained repos with their own
-      // toolchains, outside this workspace. Not linted by the monorepo config.
-      'examples/**',
       // Untracked git worktree copies (full-repo clones) under .claude — never lint them.
       '**/.claude/worktrees/**',
     ],
@@ -137,101 +115,9 @@ export default tseslint.config(
       'jsx-a11y/no-static-element-interactions': 'warn',
     },
   },
-  // These scroll regions take tabIndex={0} so keyboard users can scroll them
-  // (axe scrollable-region-focusable). The exemption lives here, not in an
-  // eslint-disable comment, so copied source lints clean in apps without
-  // jsx-a11y.
-  {
-    files: reactSources(
-      'src/components/alert-dialog/alert-dialog.tsx',
-      'src/components/attachment/attachment.tsx',
-      'src/components/breadcrumb/breadcrumb.tsx',
-      'src/components/dialog/dialog.tsx',
-      'src/components/drawer/drawer.tsx',
-      'src/components/sheet/sheet.tsx',
-      'src/components/table/table.tsx'
-    ),
-    rules: { 'jsx-a11y/no-noninteractive-tabindex': 'off' },
-  },
-
-  // Vue single-file components, with TypeScript in <script setup>
-  ...pluginVue.configs['flat/recommended'],
-  {
-    files: ['**/*.vue'],
-    languageOptions: {
-      parser: vueParser,
-      parserOptions: {
-        parser: tseslint.parser,
-        ecmaVersion: 'latest',
-        sourceType: 'module',
-      },
-      globals: {
-        ...globals.browser,
-      },
-    },
-    plugins: {
-      'vuejs-accessibility': vueA11yPlugin,
-    },
-    rules: {
-      ...vueA11yPlugin.configs.recommended.rules,
-      // Component names match the React package's: Button, Card, Switch.
-      'vue/multi-word-component-names': 'off',
-      // Optional typed props such as `class` need no runtime default.
-      'vue/require-default-prop': 'off',
-    },
-  },
-  // A Vue stories file defines its demos as components beside its stories, and
-  // those demos register nxds components by their React names, such as Button.
-  {
-    files: ['packages/vue/src/**/*.stories.ts'],
-    rules: {
-      'vue/no-reserved-component-names': 'off',
-      'vue/one-component-per-file': 'off',
-    },
-  },
-  // Carousel's region takes no focus; it handles the arrow keys that bubble up
-  // from the focused controls inside it, as React's region does.
-  {
-    files: ['packages/vue/src/components/carousel/Carousel.vue'],
-    rules: { 'vuejs-accessibility/no-static-element-interactions': 'off' },
-  },
-  // Field primitives render a bare control; the consumer's Label `for`, or an
-  // `aria-label` that falls through, names it. The exemption lives here so
-  // copied source lints clean in apps without vuejs-accessibility.
-  {
-    files: [
-      'packages/vue/src/components/input-group/InputGroupTextarea.vue',
-      'packages/vue/src/components/native-select/NativeSelect.vue',
-      'packages/vue/src/components/textarea/Textarea.vue',
-    ],
-    rules: { 'vuejs-accessibility/form-control-has-label': 'off' },
-  },
-  // Label wrappers render Label around the consumer's control; the consumer's
-  // `for` reaches the `<label>` through their props.
-  {
-    files: [
-      'packages/vue/src/components/choice-card/ChoiceCard.vue',
-      'packages/vue/src/components/choice-row/ChoiceRow.vue',
-      'packages/vue/src/components/field/FieldLabel.vue',
-    ],
-    rules: { 'vuejs-accessibility/label-has-for': 'off' },
-  },
-  // The rule reads Reka's `<Select>` root as a native `<select>`; the
-  // SelectTrigger inside it carries the aria-label.
-  {
-    files: ['packages/vue/src/components/filter-builder/Picker.vue'],
-    rules: { 'vuejs-accessibility/form-control-has-label': 'off' },
-  },
-  // Command's hidden label names the search input through `for`, as cmdk's
-  // does; the input is a sibling, rendered by CommandInput.
-  {
-    files: ['packages/vue/src/components/command/Command.vue'],
-    rules: { 'vuejs-accessibility/label-has-for': 'off' },
-  },
-
   // Import sorting
   {
-    files: ['**/*.{js,jsx,ts,tsx,vue}'],
+    files: ['**/*.{js,jsx,ts,tsx}'],
     plugins: {
       'simple-import-sort': simpleImportSort,
     },
@@ -342,7 +228,7 @@ export default tseslint.config(
 
   // UI components: an empty interface extending ComponentProps is the documented props pattern
   {
-    files: reactSources('src/components/**/*.{ts,tsx}'),
+    files: ['packages/react/src/components/**/*.{ts,tsx}'],
     rules: {
       '@typescript-eslint/no-empty-object-type': [
         'error',
@@ -353,112 +239,44 @@ export default tseslint.config(
 
   // nxds: enforce documented component rules as lint — nx: class conventions
   // (ported from the former lint-nx-prefix Claude hook), composition over
-  // render props, and handler extraction. Scoped to component-bearing source
-  // (React package + apps). Hand-written stories are linted too; any
-  // `__generated__` output stays excluded via the global ignore.
+  // render props, and handler extraction. Scoped to the React package.
+  // Hand-written stories are linted too; any `__generated__` output stays
+  // excluded via the global ignore.
   {
-    files: [...reactSources('src/**/*.{ts,tsx}'), 'apps/**/*.{ts,tsx}'],
+    files: ['packages/react/src/**/*.{ts,tsx}'],
     ...nxdsComponentConfig(),
   },
-  // The docs app quotes utilities as specimens and prose, and styles its own
-  // chrome off-system.
-  {
-    files: ['apps/docs/**/*.{ts,tsx}'],
-    rules: {
-      '@nxds/nx-class-conventions': ['error', { skip: docsSkippedChecks }],
-    },
-  },
-  // The docs pages also render a transition and focus ring pairing as the
-  // subject of the prose around it.
-  {
-    files: ['apps/docs/app/_pages/**/*.{ts,tsx}'],
-    rules: {
-      '@nxds/nx-class-conventions': [
-        'error',
-        { skip: [...docsSkippedChecks, 'ringFadingTransition'] },
-      ],
-    },
-  },
-
   // The docs read defaults from code and examples from docs stories, so the
   // published source carries no `@default` or `@example` copies of them.
   {
-    files: [
-      ...reactSources('src/**/*.{ts,tsx}'),
-      'packages/vue/src/**/*.{ts,vue}',
-    ],
+    files: ['packages/react/src/**/*.{ts,tsx}'],
     rules: { '@nxds/no-jsdoc-data-tags': 'error' },
   },
 
-  // `nxds-cli` copies a component's or block's stories into an app, so they
-  // hold only what passes there. The rest goes in `*.test.stories.*`.
+  // `nxds-cli` copies a component's stories into an app, so they hold only
+  // what passes there. The rest goes in `*.test.stories.*`.
   {
-    files: reactSources(
-      'src/components/*/*.stories.tsx',
-      'src/blocks/**/*.stories.tsx',
-      'src/**/*.story-*.{ts,tsx}'
-    ),
+    files: [
+      'packages/react/src/components/*/*.stories.tsx',
+      'packages/react/src/**/*.story-*.{ts,tsx}',
+    ],
     ignores: [
       '**/*.test.stories.tsx',
-      ...reactSources('src/components/appearance/**'),
+      'packages/react/src/components/appearance/**',
     ],
     rules: { '@nxds/shippable-story': 'error' },
   },
-  {
-    files: [
-      'packages/vue/src/components/*/*.stories.ts',
-      'packages/vue/src/**/*.story-*.ts',
-    ],
-    ignores: ['**/*.test.stories.ts'],
-    rules: {
-      '@nxds/shippable-story': [
-        'error',
-        {
-          storybookImports: ['@storybook/vue3-vite', 'storybook/test'],
-          iconImports: ['@phosphor-icons/vue'],
-        },
-      ],
-    },
-  },
-
-  // packages/react-18 is generated from packages/react by adding forwardRef
-  // and nothing else, so packages/react can't use what React 18 lacks.
-  {
-    files: ['packages/react/src/**/*.{ts,tsx}'],
-    rules: { '@nxds/no-react-19-only': 'error' },
-  },
-
   nxdsTailwindClassesConfig({
     files: ['packages/react/src/**/*.{ts,tsx}'],
     entryPoint: repoPath('packages/react/.storybook/preview.css'),
   }),
-  nxdsTailwindClassesConfig({
-    files: ['packages/react-18/src/**/*.{ts,tsx}'],
-    entryPoint: repoPath('packages/react-18/.storybook/preview.css'),
-  }),
-  {
-    files: ['packages/vue/src/**/*.{ts,vue}'],
-    ...nxdsComponentConfig(),
-  },
-  nxdsTailwindClassesConfig({
-    files: ['packages/vue/src/**/*.{ts,vue}'],
-    entryPoint: repoPath('packages/vue/.storybook/preview.css'),
-  }),
-  nxdsTailwindClassesConfig({
-    files: ['apps/docs/**/*.{ts,tsx}'],
-    entryPoint: repoPath('apps/docs/app/globals.css'),
-  }),
 
-  // Button consumes --nx-radius-base, and FilterConditionField's joined
-  // segment follows it (both documented in theming/overrides). The exemption
-  // lives here, so copied source carries no disable for a rule apps don't have.
+  // Button consumes --nx-radius-base. The exemption lives here, so copied
+  // source carries no disable for a rule apps don't have.
   {
-    files: reactSources('src/components/**/*.{ts,tsx}'),
+    files: ['packages/react/src/components/**/*.{ts,tsx}'],
     ignores: [
-      ...reactSources(
-        'src/components/button/button-variants.ts',
-        'src/components/filter-condition/filter-condition.tsx'
-      ),
+      'packages/react/src/components/button/button-variants.ts',
       '**/*.stories.tsx',
       '**/*.test.{ts,tsx}',
     ],
@@ -472,64 +290,6 @@ export default tseslint.config(
         {
           selector: `TemplateElement[value.raw=${radiusBaseConsumer}]`,
           message: radiusBaseMessage,
-        },
-      ],
-    },
-  },
-
-  {
-    // The docs app builds every Nexus part from source (`@/` resolves to
-    // packages/react/src), like the generated demos. The built package can't
-    // be tree-shaken, so importing it would load a second copy of every part,
-    // and only source parts draw the reader's icon library (see
-    // apps/docs/next.config.ts).
-    files: ['apps/docs/**/*.{ts,tsx,js,mjs}'],
-    rules: {
-      'no-restricted-imports': [
-        'error',
-        {
-          paths: [
-            {
-              name: '@nxds/react',
-              message:
-                'Import the part from source, `@/components/<name>/<name>`, so the page loads one copy of it.',
-            },
-            {
-              name: '@nxds/react/utils',
-              message:
-                'Import `cn` from source, `@/lib/utils`, so the page loads one copy of it.',
-            },
-          ],
-        },
-      ],
-    },
-  },
-
-  {
-    files: ['apps/docs/app/_pages/patterns/**/*.tsx'],
-    rules: {
-      'no-restricted-imports': [
-        'error',
-        {
-          paths: [
-            {
-              name: '@nxds/react',
-              message:
-                'Import the part from source, `@/components/<name>/<name>`, so the page loads one copy of it.',
-            },
-            {
-              name: '@nxds/react/utils',
-              message:
-                'Import `cn` from source, `@/lib/utils`, so the page loads one copy of it.',
-            },
-          ],
-          patterns: [
-            {
-              regex: '^@/(?!patterns/|components/|lib/utils$)',
-              message:
-                'A pattern page imports its examples from `@/patterns/`, its parts from `@/components/` and `cn` from `@/lib/utils`.',
-            },
-          ],
         },
       ],
     },

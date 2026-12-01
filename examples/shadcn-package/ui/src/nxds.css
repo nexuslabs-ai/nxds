@@ -1,6 +1,0 @@
-@import './nxds/tailwind/nxds.css';
-@import 'tw-animate-css';
-@import './nxds/components/progress/progress.css';
-
-/* Tailwind skips node_modules, so point it at this package's own files. */
-@source './';

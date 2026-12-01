@@ -1,13 +1,7 @@
 import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
-import tailwindcss from '@tailwindcss/vite';
-import react from '@vitejs/plugin-react';
-import vue from '@vitejs/plugin-vue';
 import { playwright } from '@vitest/browser-playwright';
 import path from 'path';
-import { configDefaults, defineConfig } from 'vitest/config';
-
-// Storybook lists hand-written docs pages as stories. They hold no tests.
-const NOT_STORIES = [...configDefaults.exclude, '**/*.mdx'];
+import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   resolve: {
@@ -34,14 +28,11 @@ export default defineConfig({
   test: {
     // Use projects feature (Vitest 4)
     projects: [
-      // Core engine, the `cn` merge, ESLint rules, cross-framework parity and
-      // the CLI - jsdom for the first-paint script tests. One glob per
-      // non-story row of testing.md § Scope; the stories row belongs to the
-      // `storybook` projects.
+      // Core engine, the `cn` merge and ESLint rules - jsdom for the
+      // first-paint script tests. One glob per non-story row of testing.md
+      // § Scope; the stories row belongs to the `storybook` project.
       {
         extends: true,
-        // tsup inlines the CLI's version; the CLI tests read it from source.
-        define: { __VERSION__: JSON.stringify('0.0.0-test') },
         test: {
           name: 'unit',
           environment: 'jsdom',
@@ -49,8 +40,6 @@ export default defineConfig({
             'packages/core/src/lib/*.test.ts',
             'packages/react/src/lib/utils.test.ts',
             'packages/eslint-plugin/__tests__/*.test.js',
-            'parity/*.test.ts',
-            'packages/cli/__tests__/*.test.ts',
           ],
         },
       },
@@ -67,7 +56,6 @@ export default defineConfig({
         root: path.resolve(__dirname, 'packages/react'),
         test: {
           name: 'storybook',
-          exclude: NOT_STORIES,
           browser: {
             enabled: true,
             provider: playwright(),
@@ -80,79 +68,6 @@ export default defineConfig({
               'packages/react/.storybook/vitest.setup.ts'
             ),
           ],
-        },
-      },
-      // The same stories on React 18, run against packages/react-18. Its own
-      // node_modules has React 18; dedupe resolves every `react` import from
-      // there, Radix's in the root node_modules included.
-      {
-        extends: true,
-        plugins: [
-          storybookTest({
-            configDir: path.resolve(__dirname, 'packages/react-18/.storybook'),
-            storybookScript: 'pnpm --filter @nxds/react-18 storybook --no-open',
-          }),
-        ],
-        root: path.resolve(__dirname, 'packages/react-18'),
-        resolve: { dedupe: ['react', 'react-dom'] },
-        test: {
-          name: 'storybook-react18',
-          exclude: NOT_STORIES,
-          browser: {
-            enabled: true,
-            provider: playwright(),
-            headless: true,
-            instances: [{ browser: 'chromium' }],
-          },
-          setupFiles: [
-            path.resolve(
-              __dirname,
-              'packages/react-18/.storybook/vitest.setup.ts'
-            ),
-          ],
-        },
-      },
-      // Vue story tests - the same play-function and axe checks for @nxds/vue
-      {
-        extends: true,
-        plugins: [
-          vue(),
-          storybookTest({
-            configDir: path.resolve(__dirname, 'packages/vue/.storybook'),
-            storybookScript: 'pnpm --filter @nxds/vue storybook --no-open',
-          }),
-        ],
-        root: path.resolve(__dirname, 'packages/vue'),
-        test: {
-          name: 'storybook-vue',
-          browser: {
-            enabled: true,
-            provider: playwright(),
-            headless: true,
-            instances: [{ browser: 'chromium' }],
-          },
-        },
-      },
-      // Cross-framework parity of rendered DOM: each docs story mounted in
-      // React and in Vue, one after the other. Vue stories use `template:`
-      // strings, so Vue resolves to the build with the runtime compiler.
-      {
-        extends: true,
-        plugins: [react(), vue(), tailwindcss()],
-        resolve: {
-          alias: [
-            { find: /^vue$/, replacement: 'vue/dist/vue.esm-bundler.js' },
-          ],
-        },
-        test: {
-          name: 'parity',
-          include: ['parity/browser/*.test.ts'],
-          browser: {
-            enabled: true,
-            provider: playwright(),
-            headless: true,
-            instances: [{ browser: 'chromium' }],
-          },
         },
       },
     ],

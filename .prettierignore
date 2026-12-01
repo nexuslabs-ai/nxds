@@ -10,16 +10,11 @@ out
 pnpm-lock.yaml
 package-lock.json
 
-# Standalone consumer examples own their formatting; the generated export under
-# examples/.generated/ is throwaway output.
-/examples
-
 # Auto-generated CSS — produced by @nxds/core token pipeline; do not reformat
 packages/tailwind/*.css
 
 # Auto-generated code — emitted by build scripts; do not reformat
 **/__generated__/
-packages/catalog/releases/
 
 # Untracked git worktree copies under .claude (full-repo clones, not part of the tree)
 .claude/worktrees/

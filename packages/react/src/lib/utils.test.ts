@@ -62,12 +62,6 @@ const THEME_NAMESPACES = [
     registered: NXDS_THEME_SCALES.shadow,
   },
   {
-    cssKey: 'animate',
-    utility: 'animate',
-    sentinel: 'nx:animate-none',
-    registered: NXDS_THEME_SCALES.animate,
-  },
-  {
     cssKey: 'z-index',
     utility: 'z',
     sentinel: 'nx:z-auto',

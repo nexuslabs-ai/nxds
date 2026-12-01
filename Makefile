@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := help
 
-.PHONY: help setup fresh clean dev dev-vue docs docs-preview dev-all build tokens \
+.PHONY: help setup fresh clean dev dev-all build tokens \
         lint typecheck audit verify \
         up down serve publish
 
@@ -34,17 +34,7 @@ clean: ## Stop docs-mcp, remove build outputs + node_modules
 dev: ## Storybook — the primary component-dev surface (builds @nxds/core first)
 	pnpm turbo storybook --filter=@nxds/react
 
-dev-vue: ## Storybook for @nxds/vue, on port 6007
-	pnpm turbo storybook --filter=@nxds/vue
-
-docs: ## Docs site + live @nxds/react (turbo: docs + react watcher)
-	pnpm turbo dev --filter=@nxds/docs...
-
-docs-preview: ## Production docs build with its .md pages, served on :4321
-	pnpm turbo build --filter=@nxds/docs...
-	pnpm --filter @nxds/docs exec wrangler dev --port 4321
-
-dev-all: ## Everything: docs + storybook + package watchers (turbo)
+dev-all: ## Everything: storybook + package watchers (turbo)
 	pnpm turbo dev storybook
 
 # ── Build ─────────────────────────────────────────────────────────────────────
@@ -68,9 +58,8 @@ audit: ## Token / a11y / agent-mirror audits
 	pnpm audit:contrast
 	pnpm audit:agent-drift
 
-verify: ## Full pre-push gate: lint + react-18 sync + format + typecheck + test + audits
+verify: ## Full pre-push gate: lint + format + typecheck + test + audits
 	pnpm lint
-	pnpm --filter @nxds/react-18 check
 	pnpm format:check
 	pnpm typecheck
 	pnpm test

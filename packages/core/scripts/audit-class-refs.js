@@ -14,21 +14,16 @@ const TARGETS = [
     css: 'packages/react/.storybook/preview.css',
     sources: 'packages/react/src',
   },
-  {
-    css: 'packages/vue/.storybook/preview.css',
-    sources: 'packages/vue/src',
-  },
-  { css: 'apps/docs/app/globals.css', sources: 'apps/docs' },
 ];
 
 // The primitive/unknown `--nx-color-*` ban applies only to component code:
-// apps are consumers (free to reach for primitives) and non-component
-// `{react,vue}/src` is internal plumbing. Components are the public surface.
-const COMPONENT_DIRS = ['react', 'vue'].map((framework) =>
-  path.join(REPO_ROOT, 'packages', framework, 'src', 'components')
-);
+// non-component `react/src` is internal plumbing. Components are the public
+// surface.
+const COMPONENT_DIRS = [
+  path.join(REPO_ROOT, 'packages', 'react', 'src', 'components'),
+];
 
-const SOURCE_FILE = /\.(tsx?|jsx?|mjs|mdx|vue)$/;
+const SOURCE_FILE = /\.(tsx?|jsx?|mjs|mdx)$/;
 const SKIPPED_FILE =
   /(\/node_modules\/|\/dist\/|\/\.next\/|\/generated\/|\/__generated__\/|\.test\.tsx?$)/;
 const STORY_FILE = /\.stories\.tsx?$/;

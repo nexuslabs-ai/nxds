@@ -1,5 +1,0 @@
-@layer theme, base, components, utilities;
-@import 'tailwindcss/preflight.css' layer(base);
-@import '../components/nxds/tailwind/nxds.css';
-@import 'tw-animate-css';
-@import '../components/nxds/components/progress/progress.css';

@@ -33,7 +33,6 @@ add `languageOptions: { parser: tseslint.parser }` to the entry.
 | `no-render-prop-types`           | Yes                      | Props that inject what a component renders, instead of `children` |
 | `no-multi-statement-jsx-handler` | Yes                      | Long inline JSX handlers that should be named functions           |
 | `no-jsdoc-data-tags`             | No                       | `@default` and `@example` JSDoc tags                              |
-| `no-react-19-only`               | No                       | React 19-only APIs in code that must also run on React 18         |
 | `shippable-story`                | No                       | What only passes in nxds's own Storybook, in a story that ships   |
 
 To turn on a rule the config leaves off, add it for the same files:
@@ -49,7 +48,7 @@ const eslintConfig = [
   },
   {
     files: ['components/**/*.tsx'],
-    rules: { '@nxds/no-react-19-only': 'error' },
+    rules: { '@nxds/no-jsdoc-data-tags': 'error' },
   },
 ];
 
@@ -137,21 +136,6 @@ function above the `return`. Handlers with one or two statements stay inline.
 
 `no-jsdoc-data-tags` reports `@default` and `@example` in JSDoc blocks. Set a
 default in code, and show usage in a story.
-
-### no-react-19-only
-
-`no-react-19-only` reports React 19-only APIs, for code that must also run on
-React 18:
-
-| Pattern                                                                                                   | Use instead                                             |
-| --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| `use`, `useActionState`, `useOptimistic`, `useEffectEvent`, `Activity`, `captureOwnerStack` from `react`  | An API React 18.3 has                                   |
-| `useFormStatus`, `requestFormReset`, `preload*`, `preinit*`, `preconnect`, `prefetchDNS` from `react-dom` | An API React 18.3 has                                   |
-| `<SomeContext value={…}>`                                                                                 | `<SomeContext.Provider value={…}>`                      |
-| A ref callback that returns a cleanup                                                                     | The node in state, with setup and teardown in an effect |
-| `useDeferredValue(value, initialValue)`                                                                   | One argument                                            |
-| A function passed to `action` or `formAction`                                                             | `onSubmit` or `onClick`                                 |
-| `<title>` outside an `<svg>`, `<meta>`, `<link>`, `<style precedence>`                                    | Metadata the app's framework renders                    |
 
 ### shippable-story
 

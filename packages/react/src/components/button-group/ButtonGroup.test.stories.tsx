@@ -5,7 +5,6 @@ import type { ButtonGroup } from './button-group';
 import buttonGroupMeta, {
   IconOnlyInSmallGroup,
   TierAPolishEvidence,
-  WithSelectTrigger,
 } from './ButtonGroup.stories';
 
 const meta: Meta<typeof ButtonGroup> = {
@@ -29,18 +28,6 @@ export const IconOnlyInSmallGroupSize: Story = {
     await expect(height).toBe(32);
     await expect(width).toBe(height);
     await expect(text.getBoundingClientRect().height).toBe(height);
-  },
-};
-
-export const WithSelectTriggerStyle: Story = {
-  ...WithSelectTrigger,
-  play: async ({ canvasElement }) => {
-    const trigger = canvasElement.querySelector<HTMLElement>(
-      '[data-slot="select-trigger"]'
-    )!;
-    // The trigger joins the seam like a button: its left border is removed so
-    // it doesn't double up against the previous control.
-    await expect(getComputedStyle(trigger).borderLeftWidth).toBe('0px');
   },
 };
 

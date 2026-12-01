@@ -9,20 +9,6 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, within } from 'storybook/test';
 
 import { Button } from '../button/button';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '../dropdown-menu/dropdown-menu';
-import { Input } from '../input/input';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '../select/select';
 
 import {
   ButtonGroup,
@@ -36,7 +22,7 @@ const meta: Meta<typeof ButtonGroup> = {
     docs: {
       description: {
         component:
-          'ButtonGroup joins related buttons into one cluster with shared borders. Use it for a set of related actions or a split button. For an input with addons, use InputGroup.',
+          'ButtonGroup joins related buttons into one cluster with shared borders. Use it for a set of related actions or a split button.',
       },
     },
   },
@@ -239,75 +225,6 @@ export const WithDataAttributes: Story = {
     await expect(
       canvas.getByRole('button', { name: 'Nested' })
     ).toHaveAttribute('data-size', 'sm');
-  },
-};
-
-// A Select trigger joins the group as a button-shaped control. The group size
-// reaches Buttons and ButtonGroupText only: the Input and Select trigger keep
-// their own size.
-export const WithSelectTrigger: Story = {
-  render: () => (
-    <ButtonGroup size="lg">
-      <ButtonGroupText>Status</ButtonGroupText>
-      <Button variant="outline">Filter</Button>
-      <Input aria-label="Search" className="nx:w-40" />
-      <Select defaultValue="all">
-        <SelectTrigger aria-label="Status">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">All</SelectItem>
-          <SelectItem value="open">Open</SelectItem>
-          <SelectItem value="closed">Closed</SelectItem>
-        </SelectContent>
-      </Select>
-    </ButtonGroup>
-  ),
-  play: async ({ canvasElement }) => {
-    const trigger = canvasElement.querySelector('[data-slot="select-trigger"]');
-    await expect(trigger).toBeInTheDocument();
-
-    const canvas = within(canvasElement);
-    await expect(trigger).toHaveAttribute('data-size', 'default');
-    await expect(
-      canvas.getByRole('textbox', { name: 'Search' })
-    ).toHaveAttribute('data-size', 'default');
-    await expect(
-      canvas.getByRole('button', { name: 'Filter' })
-    ).toHaveAttribute('data-size', 'lg');
-    await expect(canvas.getByText('Status')).toHaveAttribute('data-size', 'lg');
-  },
-};
-
-// A split button: a primary action joined to a DropdownMenu trigger. The
-// trigger renders as a button via asChild, so it joins the seam like any
-// other button-shaped control and inherits the group size.
-export const SplitButton: Story = {
-  render: () => (
-    <ButtonGroup size="sm">
-      <Button>Deploy</Button>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button endIcon={<CaretDownIcon />}>Options</Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          <DropdownMenuItem>Deploy to staging</DropdownMenuItem>
-          <DropdownMenuItem>Deploy to production</DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </ButtonGroup>
-  ),
-  play: async ({ canvasElement }) => {
-    // The DropdownMenu trigger composes onto a Button via asChild, so it lands
-    // in the group as a button-shaped control (data-slot=button) that opens a
-    // menu.
-    const trigger = canvasElement.querySelector(
-      '[data-slot="button-group"] [aria-haspopup="menu"]'
-    );
-    await expect(trigger).toBeInTheDocument();
-    await expect(trigger).toHaveAttribute('data-slot', 'button');
-    // The trigger sets no size of its own, so the group's "sm" reaches it.
-    await expect(trigger).toHaveAttribute('data-size', 'sm');
   },
 };
 

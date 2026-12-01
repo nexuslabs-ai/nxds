@@ -21,9 +21,6 @@ export const button: number = Button;`,
   './utils': `import { cn } from '@nxds/react/utils';
 // @ts-expect-error proves the utils entry is not any.
 export const merged: number = cn('nx:flex');`,
-  './code-block-theme': `import { codeBlockTheme } from '@nxds/react/code-block-theme';
-// @ts-expect-error proves the code block theme entry is not any.
-export const theme: number = codeBlockTheme;`,
   './appearance': `import { NxdsAppearanceProvider } from '@nxds/react/appearance';
 // @ts-expect-error proves the appearance entry is not any.
 export const provider: number = NxdsAppearanceProvider;`,

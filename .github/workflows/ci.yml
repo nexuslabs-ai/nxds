@@ -54,9 +54,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-        with:
-          # The release-catalog check diffs HEAD against its first parent.
-          fetch-depth: 2
 
       - name: Install pnpm
         uses: pnpm/action-setup@v4
@@ -70,25 +67,8 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # Reads two manifests and needs no build, so it runs before the ESLint
-      # cache restore — a lint failure must not hide a grammar skew.
-      - name: Docs grammar pin
-        run: pnpm --filter @nxds/docs audit:grammar-pin
-
       - name: Agent drift audit
         run: pnpm audit:agent-drift
-
-      - name: Release catalogs are never edited
-        run: |
-          edited=$(git diff --name-only --diff-filter=MDR HEAD^1 HEAD -- packages/catalog/releases)
-          if [ -n "$edited" ]; then
-            echo "::error::Release catalogs never change once committed. Revert:"
-            echo "$edited"
-            exit 1
-          fi
-
-      - name: packages/react-18 matches packages/react
-        run: pnpm --filter @nxds/react-18 check
 
       - name: Restore ESLint cache
         uses: actions/cache@v4
@@ -146,39 +126,6 @@ jobs:
       # runs after the build rather than beside the token regeneration.
       - name: Tailwind class-ref audit
         run: pnpm --filter @nxds/core audit:class-refs
-
-      # The build step's docs JSON and page manifest may be a turbo cache
-      # restore; regenerating them outside turbo catches a stale cache
-      # entry or nondeterministic output.
-      - name: Check docs generated inputs match a fresh regeneration
-        run: |
-          set -euo pipefail
-          mkdir "$RUNNER_TEMP/docs-generated-build"
-          cp -r apps/docs/generated packages/catalog/generated apps/docs/app/_lib/*.generated.ts "$RUNNER_TEMP/docs-generated-build"
-          pnpm --filter @nxds/docs generate:props
-          pnpm --filter @nxds/catalog generate:catalog
-          pnpm --filter @nxds/docs generate:manifest
-          pnpm --filter @nxds/docs generate:vue
-          mkdir "$RUNNER_TEMP/docs-generated-fresh"
-          cp -r apps/docs/generated packages/catalog/generated apps/docs/app/_lib/*.generated.ts "$RUNNER_TEMP/docs-generated-fresh"
-          if ! diff -r "$RUNNER_TEMP/docs-generated-build" "$RUNNER_TEMP/docs-generated-fresh"; then
-            echo "::error::The docs generated inputs differ from the build step's copy: either a generate:* task in apps/docs/turbo.json is missing an input its generator reads, or the generator's output is nondeterministic."
-            exit 1
-          fi
-
-      - name: Docs CSP inventory
-        run: |
-          pnpm turbo build --filter=@nxds/docs
-          pnpm --filter @nxds/docs audit:csp
-
-      - name: Upload docs site
-        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
-        uses: actions/upload-artifact@v4
-        with:
-          name: docs-site
-          path: apps/docs/out
-          retention-days: 7
-          if-no-files-found: error
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
@@ -238,9 +185,6 @@ jobs:
       - name: React dist-type contract
         run: pnpm --filter @nxds/react typecheck:dist
 
-      - name: Vue dist-type contract
-        run: pnpm --filter @nxds/vue typecheck:dist
-
       - name: Tailwind and CSS export contract
         run: node scripts/typecheck-tailwind-dist.mjs
 
@@ -268,8 +212,6 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # The parity prop contract reads each package's types, which import
-      # @nxds/core's built declarations.
       - name: Build @nxds/core
         run: pnpm --filter @nxds/core build
 
@@ -349,17 +291,9 @@ jobs:
         run: pnpm audit:mode-distinctness
 
   test-react:
-    name: Test (${{ matrix.lane.name }})
+    name: Story Tests
     # Playwright 1.60 can't install Chromium on ubuntu-latest's 26.04 image.
     runs-on: ubuntu-24.04
-    strategy:
-      fail-fast: false
-      matrix:
-        lane:
-          - name: React 19, Vue, parity
-            script: react19
-          - name: React 18
-            script: react18
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -398,7 +332,7 @@ jobs:
         run: npx playwright install chromium
 
       - name: Run story tests
-        run: pnpm test:storybook:${{ matrix.lane.script }}
+        run: pnpm test:storybook
 
   build-storybook:
     name: Build Storybook
@@ -447,102 +381,6 @@ jobs:
         run: pnpm size-limit
 
   # ============================================
-  # CLI install check
-  # ============================================
-  # Installs nxds and its stories with the built CLI into a fresh app that has
-  # Storybook, pastes every docs example, then runs the app's own typecheck,
-  # lint and build, its Storybook build, every story as a test, and `doctor`.
-
-  cli-install:
-    name: CLI Install (${{ matrix.app }})
-    runs-on: ubuntu-latest
-    needs: build
-    strategy:
-      fail-fast: false
-      matrix:
-        app: [next, next-themed, vite, vite-react18]
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Install pnpm
-        uses: pnpm/action-setup@v4
-
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version-file: '.nvmrc'
-          cache: 'pnpm'
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Download build artifacts
-        uses: actions/download-artifact@v4
-        with:
-          name: build-artifacts
-          path: packages
-
-      - name: Generate docs examples
-        run: pnpm turbo run generate:demos --filter=@nxds/docs
-
-      - name: Install nxds into a fresh app
-        run: node packages/cli/scripts/check-install.mjs ${{ matrix.app }}
-
-  # ============================================
-  # Claude Design System smoke test
-  # ============================================
-  # Packs the built @nxds/claude-design, serves it from a local npm registry
-  # and exports it with the built nxds-cli, as a user's chat does. Then it
-  # loads the export the way Claude Design does: React 18 globals, then the
-  # bundle as a classic script. Every preview renders in both themes, overlays
-  # open and close, the sampler artboard renders, and nothing hits the network.
-
-  claude-design-smoke:
-    name: Claude Design Smoke
-    # Playwright 1.60 can't install Chromium on ubuntu-latest's 26.04 image.
-    runs-on: ubuntu-24.04
-    needs: build
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Install pnpm
-        uses: pnpm/action-setup@v4
-
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version-file: '.nvmrc'
-          cache: 'pnpm'
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Download build artifacts
-        uses: actions/download-artifact@v4
-        with:
-          name: build-artifacts
-          path: packages
-
-      - name: Cache Playwright browsers
-        uses: actions/cache@v4
-        id: playwright-cache
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
-
-      - name: Install Playwright system deps
-        run: npx playwright install-deps chromium
-
-      - name: Install Playwright browsers
-        if: steps.playwright-cache.outputs.cache-hit != 'true'
-        run: npx playwright install chromium
-
-      - name: Smoke-test the Claude Design System
-        run: pnpm --filter @nxds/claude-design smoke
-
-  # ============================================
   # Aggregator — the single required status check
   # ============================================
   # Runs unconditionally so a status always lands for branch protection. No
@@ -565,8 +403,6 @@ jobs:
       - test-react
       - build-storybook
       - bundle-size
-      - cli-install
-      - claude-design-smoke
     steps:
       - name: Fail on any required-job failure or cancellation
         if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
@@ -600,28 +436,6 @@ jobs:
           else
             echo "::notice::Skipping deploy: main is at ${head::7}, not ${GITHUB_SHA::7}. Use wrangler rollback to publish an older version."
           fi
-
-  deploy-docs:
-    name: Deploy Docs
-    runs-on: ubuntu-latest
-    needs: deploy-gate
-    if: needs.deploy-gate.outputs.latest == 'true'
-    environment:
-      name: docs
-      url: https://nxds.dev
-    steps:
-      - name: Checkout
-        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
-
-      - name: Deploy
-        uses: ./.github/actions/deploy-cloudflare
-        with:
-          artifact: docs-site
-          config: apps/docs/wrangler.jsonc
-          assets-dir: apps/docs/out
-          host: nxds.dev
-          api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
   deploy-storybook:
     name: Deploy Storybook

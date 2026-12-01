@@ -59,8 +59,7 @@ our Storybook setup.
 | Sample data, in `x.story-data.ts` beside the component   | `stories/support` helpers, `?raw` imports, public-folder images       |
 | Icons from `@phosphor-icons/react/ssr`                   | Any Storybook import but `@storybook/react-vite` and `storybook/test` |
 
-`@nxds/shippable-story` reports a shipped file that breaks this, and the CLI
-install check runs every shipped story in four fresh apps.
+`@nxds/shippable-story` reports a shipped file that breaks this.
 
 A shipped story runs in an app's Storybook, on the newest packages our ranges
 allow. So it:
@@ -68,9 +67,6 @@ allow. So it:
 - Sets no `title`. Storybook names it from its path.
 - Has no unused import or parameter. An app's default tsconfig and ESLint
   reject them.
-- Names each Phosphor icon in `EXAMPLE_ICONS`
-  (`packages/source-model/src/example-icons.ts`), so the catalog can draw it
-  in the app's icon library.
 - Brings what it needs: its own viewport in `parameters.viewport.options`,
   not a name from our preview.
 - Finds an element by its label or `data-slot` where a dependency picks the
@@ -164,7 +160,7 @@ export const Interactive: Story = {
 
 ## Docs Stories
 
-A component's docs page is generated from its stories tagged `docs` — there is no separate demo file. `pnpm --filter @nxds/docs generate:demos` turns each one into the copy-pasteable code the page shows, and fails with a fix for anything it can't convert.
+A component's docs page is generated from its stories tagged `docs` — there is no separate demo file.
 
 - Tag with `tags: ['docs']`. The first tagged story is the page's preview; the rest are its examples, in file order. Reorder exports to change the order; don't rename them.
 - Every exported component needs at least one docs story.
@@ -261,7 +257,7 @@ pnpm test
 # Run only storybook tests (components)
 pnpm test:storybook
 
-# Run only unit tests (core engine, cn merge, ESLint rules, parity, CLI)
+# Run only unit tests (core engine, cn merge, ESLint rules)
 pnpm test:unit
 
 # Watch mode for storybook

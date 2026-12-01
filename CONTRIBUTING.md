@@ -36,51 +36,36 @@ That's the whole first-time setup. It also wires the Husky pre-commit hook, whic
 
 ## Workspace layout
 
-| Path                     | Purpose                                                                                         |
-| ------------------------ | ----------------------------------------------------------------------------------------------- |
-| `packages/core`          | `@nxds/core`: the theme engine, its DTCG tokens and the token CSS emitters                      |
-| `packages/tailwind`      | The generated Tailwind theme with the `nx:` prefix (copied into apps, not published)            |
-| `packages/react`         | React components on Radix UI. The reference for every component                                 |
-| `packages/react-18`      | The React components for React 18, generated from `packages/react`. Never edit by hand          |
-| `packages/vue`           | Vue components on Reka UI, held to `packages/react` by the parity tests                         |
-| `packages/cli`           | `nxds-cli`, which copies nxds into an app and updates it                                        |
-| `packages/catalog`       | The install catalog the docs and `nxds-cli` read, built from the React and Vue sources          |
-| `packages/source-model`  | Reads the components, props and stories for the docs generators, the catalog and parity tests   |
-| `packages/eslint-plugin` | `@nxds/eslint-plugin`: the rules that enforce nxds conventions                                  |
-| `packages/claude-design` | nxds as a Claude Design System, built on every release                                          |
-| `apps/docs`              | The docs site at [nxds.dev](https://nxds.dev) (Next.js)                                         |
-| `plugins/nxds`           | The nxds skills for Claude Code and other AI agents                                             |
-| `parity`                 | The tests that hold each Vue component to its React reference                                   |
-| `examples`               | Standalone apps that adopt nxds through the CLI. See [`examples/README.md`](examples/README.md) |
-| `docs-mcp`               | The docs-MCP server image (see [AI Documentation MCP](#ai-documentation-mcp-nxds-docs-mcp))     |
+| Path                     | Purpose                                                                                     |
+| ------------------------ | ------------------------------------------------------------------------------------------- |
+| `packages/core`          | `@nxds/core`: the theme engine, its DTCG tokens and the token CSS emitters                  |
+| `packages/tailwind`      | The generated Tailwind theme with the `nx:` prefix (copied into apps, not published)        |
+| `packages/react`         | React components on Radix UI                                                                |
+| `packages/eslint-plugin` | `@nxds/eslint-plugin`: the rules that enforce nxds conventions                              |
+| `docs-mcp`               | The docs-MCP server image (see [AI Documentation MCP](#ai-documentation-mcp-nxds-docs-mcp)) |
 
 ## Day-to-day
 
 Pick the surface you're working on — each is one `make` command that turbo orchestrates (parallel servers, prefixed logs, one Ctrl-C stops all):
 
-| Command             | Brings up                                                                                   |
-| ------------------- | ------------------------------------------------------------------------------------------- |
-| `make dev`          | **Storybook** — the component catalog + interaction tests. The 90% surface.                 |
-| `make dev-vue`      | the **`@nxds/vue`** Storybook, on port 6007                                                 |
-| `make docs`         | the docs site **+ live `@nxds/react`**                                                      |
-| `make docs-preview` | the **production** docs build on port 4321, with each page's `.md` and the Copy page button |
-| `make dev-all`      | everything: docs + storybook + all package watchers                                         |
-
-> **The docs site's generated inputs come from the turbo graph**, not from its package scripts, and none of them are committed: `apps/docs/turbo.json` puts `generate:manifest` (the page manifest and its loader map), `generate:demos` (the docs code generated from every story tagged `docs`, under `__generated__/`), `@nxds/catalog#generate:catalog` (the install catalog the docs and the `nxds` CLI share) and `generate:props` (the per-component props JSON that `PropsTable` reads) ahead of both `build` and `dev`, and the two the TypeScript graph imports — `generate:manifest` and `generate:demos` — ahead of `typecheck`. `make build`, `make docs` and `make typecheck` get them. `PropsTable` reads the props JSON on each request, so after changing a component's props or JSDoc during `make docs`, rerun `pnpm --filter @nxds/docs generate:props` and reload — no restart. A bare `pnpm --filter @nxds/docs dev` runs only the docs-story watcher: on a clean checkout there is no page manifest, demo index or install catalog, so start the docs with `make docs`.
+| Command        | Brings up                                                                   |
+| -------------- | --------------------------------------------------------------------------- |
+| `make dev`     | **Storybook** — the component catalog + interaction tests. The 90% surface. |
+| `make dev-all` | everything: storybook + all package watchers                                |
 
 If you use Claude Code or Codex, run **`make up`** so the docs-MCP is available to them (see [AI Documentation MCP](#ai-documentation-mcp-nxds-docs-mcp)).
 
 ## Before you push
 
 ```bash
-make verify       # the full gate: lint + react-18 sync + format check + typecheck + tests + token/a11y/browser audits
+make verify       # the full gate: lint + format check + typecheck + tests + token/a11y/browser audits
 ```
 
 `make verify` is what CI gates on, run locally. For the fast inner loop:
 
 - `make lint` — ESLint (cheap; run it constantly)
 - `make typecheck` — `tsc` across the packages
-- `pnpm test:unit` — just the unit tests (core engine, `cn` merge, ESLint rules, parity, CLI)
+- `pnpm test:unit` — just the unit tests (core engine, `cn` merge, ESLint rules)
 - `pnpm test:storybook:ui` — the interactive debugger when a story's `play` function fails
 
 The pre-commit hook already formats and `nx:`-lints staged files, so you rarely format by hand (`pnpm format` does a full-tree pass if you want one).
@@ -92,7 +77,7 @@ The pre-commit hook already formats and `nx:`-lints staged files, so you rarely 
 | Group        | Targets                                                     |
 | ------------ | ----------------------------------------------------------- |
 | **Setup**    | `setup` · `fresh` (clean + install + build) · `clean`       |
-| **Dev**      | `dev` · `dev-vue` · `docs` · `dev-all`                      |
+| **Dev**      | `dev` · `dev-all`                                           |
 | **Build**    | `build` · `tokens` (regenerate token CSS from `@nxds/core`) |
 | **Quality**  | `lint` · `typecheck` · `audit` · `verify`                   |
 | **Docs MCP** | `up` · `down` · `serve` · `publish`                         |
@@ -103,8 +88,7 @@ Anything not wrapped is still a plain pnpm script (`pnpm test`, `pnpm test:story
 
 ## Testing
 
-A single story file (`*.stories.tsx` in `@nxds/react`, `*.stories.ts` in
-`@nxds/vue`) does four jobs: autodocs renders it as visual
+A single story file (`*.stories.tsx` in `@nxds/react`) does four jobs: autodocs renders it as visual
 documentation, `argTypes` makes it an interactive playground, its `play`
 function runs as a behaviour test in real Chromium, and addon-a11y runs
 axe-core against it with `test: 'error'` so any violation fails.
@@ -114,13 +98,11 @@ preference — the `unit` project's `include` list in `vitest.config.ts` is one
 glob per non-story row of [`.claude/rules/testing.md`](.claude/rules/testing.md)
 § Scope, and a component test file matches none of them.
 
-Outside stories, five kinds of unit test exist, all under the `unit` project
+Outside stories, three kinds of unit test exist, all under the `unit` project
 (jsdom): the core engine's behaviour (`packages/core/src/lib`), the nxds `cn`
-merge (`packages/react/src/lib/utils.test.ts`), the ESLint plugin's rules
-(`packages/eslint-plugin/__tests__`), and cross-framework parity (`parity/`,
-see [`cross-stack-parity.md`](.claude/rules/cross-stack-parity.md)), and `nxds-cli`
-run against a throwaway app (`packages/cli/__tests__`). Apps, repo scripts and hooks have no
-tests of their own, and nothing uses snapshots.
+merge (`packages/react/src/lib/utils.test.ts`) and the ESLint plugin's rules
+(`packages/eslint-plugin/__tests__`). Repo scripts and hooks have no tests of
+their own, and nothing uses snapshots.
 
 The spec lives in the rules, not here — what earns a test and what is
 deliberately out of scope in
@@ -133,50 +115,30 @@ coverage; this section is orientation only.
 
 `make verify` runs the whole suite (plus lint / typecheck / audits). To run or debug tests directly:
 
-| Command                  | What it does                                                                                |
-| ------------------------ | ------------------------------------------------------------------------------------------- |
-| `pnpm test`              | every vitest project — `unit` (jsdom) + `storybook` + `storybook-vue` + `parity` (Chromium) |
-| `pnpm test:unit`         | unit only — core engine, `cn` merge, ESLint rules, parity                                   |
-| `pnpm test:storybook`    | every React and Vue story's play function, and rendered parity, in a real browser           |
-| `pnpm test:storybook:ui` | **debugger** — Vitest's interactive UI when a play function fails                           |
+| Command                  | What it does                                                      |
+| ------------------------ | ----------------------------------------------------------------- |
+| `pnpm test`              | every vitest project — `unit` (jsdom) + `storybook` (Chromium)    |
+| `pnpm test:unit`         | unit only — core engine, `cn` merge, ESLint rules                 |
+| `pnpm test:storybook`    | every story's play function in a real browser                     |
+| `pnpm test:storybook:ui` | **debugger** — Vitest's interactive UI when a play function fails |
 
 The first storybook-project run launches Storybook in the background — the cold start takes a few extra seconds.
 
 ---
 
-## Add a component or block
+## Add a component
 
-Build it in React first. The Vue port is its own issue, picked up later.
-
-A **block** composes existing components into a ready-made piece of UI, such as a sign-in form. It adds no tokens and no behaviour of its own. A **component** is a new building block with its own API, styling and behaviour.
-
-### Add a block
-
-Create `packages/react/src/blocks/{family}/{slug}/` with three files. [`inline-edit`](packages/react/src/blocks/editing/inline-edit) is the one to copy.
-
-| File                 | Holds                                                                                 |
-| -------------------- | ------------------------------------------------------------------------------------- |
-| `{slug}.tsx`         | The block                                                                             |
-| `{slug}-example.tsx` | One realistic use of the block, with its state. This is the code the docs page shows. |
-| `{Slug}.stories.tsx` | A `Default` story tagged `docs` that renders the example, plus interaction stories    |
-
-The docs page at `nxds.dev/blocks/{slug}` is generated from the folder. Blocks have no Vue twin yet, so the parity tests skip them. For a Storybook guide page, add `{Slug}.mdx` beside the stories, as [`InlineEdit.mdx`](packages/react/src/blocks/editing/inline-edit/InlineEdit.mdx) does.
-
-### Add a component
-
-1. Find the closest shipped component and copy its shape: [`switch.tsx`](packages/react/src/components/switch/switch.tsx) for a form control, [`dialog.tsx`](packages/react/src/components/dialog/dialog.tsx) for an overlay, [`select.tsx`](packages/react/src/components/select/select.tsx) for a list, [`button.tsx`](packages/react/src/components/button/button.tsx) for variants and sizes.
+1. Copy the shape of [`button.tsx`](packages/react/src/components/button/button.tsx) for variants and sizes.
 2. Create `packages/react/src/components/{name}/{name}.tsx` and `{Name}.stories.tsx`. A component folder has no `index.ts`.
 3. Export it from `packages/react/src/index.ts`.
-4. Add its slug to `planned` in [`parity/parity.ts`](parity/parity.ts), so the parity tests expect Vue to follow.
-5. Tag at least one story `docs`. The component's page at `nxds.dev/components/{name}` is generated from those stories.
+4. Tag at least one story `docs`.
 
 Style it with semantic tokens and the `nx:` prefix, and put `data-slot` on every element. To port a shadcn/ui component, map its classes with [`shadcn-divergences.md`](.claude/rules/shadcn-divergences.md). `pnpm lint` catches most mistakes.
 
 ### Before you open the PR
 
-1. Run `pnpm --filter @nxds/react-18 generate` and commit what it writes. CI fails if `packages/react-18` doesn't match.
-2. Run `pnpm changeset` and pick `@nxds/react` with a `minor` bump.
-3. Run `make verify`.
+1. Run `pnpm changeset` and pick `@nxds/react` with a `minor` bump.
+2. Run `make verify`.
 
 The stories a component ships are listed in [`testing-react.md`](.claude/rules/testing-react.md). Read it before you write the stories. `nxds-cli` copies `{Name}.stories.tsx` into apps, so a check that passes only with our classes or sizes goes in `{Name}.test.stories.tsx`.
 
@@ -259,19 +221,14 @@ The file applies in every MCP client, so you don't edit the repo config. A user-
 
 ## Releasing
 
-Releases are driven by [changesets](https://github.com/changesets/changesets) and the [`Release`](.github/workflows/release.yml) workflow. Four packages publish to npm; everything else is either internal or copy/own.
+Releases are driven by [changesets](https://github.com/changesets/changesets) and the [`Release`](.github/workflows/release.yml) workflow. Two packages publish to npm; everything else is either internal or copy/own.
 
-| Package               | Published? | Why                                                                      |
-| --------------------- | ---------- | ------------------------------------------------------------------------ |
-| `@nxds/core`          | **npm**    | Framework-agnostic runtime engine; copied component code imports it      |
-| `@nxds/eslint-plugin` | **npm**    | Lint guardrails consumers install and use                                |
-| `nxds-cli`            | **npm**    | The `nxds` CLI that installs nxds into an app from the nxds.dev registry |
-| `@nxds/claude-design` | **npm**    | The prebuilt Claude Design System that `nxds-cli export` downloads       |
-| `@nxds/tailwind`      | copy/own   | Generated token CSS — consumers regenerate with their own token choices  |
-| `@nxds/react`         | copy/own   | Components are copied and owned; delivered by the `nxds` CLI             |
-| `@nxds/catalog`       | private    | Builds the install catalog and commits one per `@nxds/react` release     |
-| `@nxds/docs`          | private    | App                                                                      |
-| `@nxds/source-model`  | private    | Reads component sources for the docs generators and the parity tests     |
+| Package               | Published? | Why                                                                     |
+| --------------------- | ---------- | ----------------------------------------------------------------------- |
+| `@nxds/core`          | **npm**    | Framework-agnostic runtime engine; copied component code imports it     |
+| `@nxds/eslint-plugin` | **npm**    | Lint guardrails consumers install and use                               |
+| `@nxds/tailwind`      | copy/own   | Generated token CSS — consumers regenerate with their own token choices |
+| `@nxds/react`         | copy/own   | Components are copied and owned; delivered by the `nxds` CLI            |
 
 Everything lives under the `@nxds` scope — the published packages on npm and the ESLint plugin's **rule namespace** (rules are referenced as `@nxds/*`, e.g. `@nxds/no-render-prop-types`). The rule namespace is a flat-config key the plugin registers, independent of the npm package name; it is kept in lockstep with the scope so the repo reads consistently.
 
@@ -291,7 +248,7 @@ The release job runs in the **`npm`** environment, whose only deployment branch 
 
 ### Day-to-day: adding a changeset
 
-Any PR that changes `@nxds/core`, `@nxds/eslint-plugin`, `nxds-cli` or what `@nxds/react` installs includes a changeset describing the bump. `@nxds/claude-design` is fixed to `@nxds/react`: they always release together, at the same version. An `@nxds/react` bump is what gives apps a new release to `nxds update` to:
+Any PR that changes `@nxds/core`, `@nxds/eslint-plugin` or what `@nxds/react` installs includes a changeset describing the bump. An `@nxds/react` bump is what gives apps a new release to `nxds update` to:
 
 ```bash
 pnpm changeset        # pick packages + semver bump, write a summary
@@ -303,8 +260,8 @@ Commit the generated `.changeset/*.md` file with your PR. Until 1.0, use `minor`
 
 The `Release` workflow runs on every push to `main`:
 
-1. **Collect** — with unreleased changesets present, it opens/updates a **"Version Packages"** PR that bumps versions and writes `CHANGELOG.md`s. `pnpm version-packages` also commits `packages/catalog/releases/<version>.json` for a new `@nxds/react` version. The docs site serves it at `nxds.dev/r/<version>.json` and as `nxds.dev/r/latest.json`, which is what the `nxds` CLI installs. A release catalog never changes once committed.
-2. **Publish** — when you merge that PR (changesets consumed), the next run builds the packages and runs `changeset publish`, pushing `@nxds/core`, `@nxds/eslint-plugin`, `@nxds/claude-design` and `nxds-cli` to npm with provenance. `@nxds/claude-design` publishes its built `dist/` folder, which its build validates against the Design System format. Private packages are skipped automatically.
+1. **Collect** — with unreleased changesets present, it opens/updates a **"Version Packages"** PR that bumps versions and writes `CHANGELOG.md`s.
+2. **Publish** — when you merge that PR (changesets consumed), the next run builds the packages and runs `changeset publish`, pushing `@nxds/core` and `@nxds/eslint-plugin` to npm with provenance. Private packages are skipped automatically.
 
 `@nxds/core` and `@nxds/eslint-plugin` were bootstrapped at `0.7.2` and `0.4.0` by the manual publish, so those two versions carry no provenance. Provenance starts with the first release the workflow publishes. Verify any release with a fresh external install:
 

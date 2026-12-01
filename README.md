@@ -2,8 +2,8 @@
 
 <a href="https://nxds.dev">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="apps/docs/public/brand/nx-icon-dark.svg">
-    <img src="apps/docs/public/brand/nx-icon-light.svg" alt="nxds logo" width="88" height="88">
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/nx-icon-dark.svg">
+    <img src=".github/assets/nx-icon-light.svg" alt="nxds logo" width="88" height="88">
   </picture>
 </a>
 
@@ -83,17 +83,6 @@ The example you explore is the example we check.
 
 **[Open Storybook →](https://storybook.nxds.dev)**
 
-## For designers
-
-Pick a theme in the Playground, then select **Use in Claude Design**. Claude builds your own nxds Design System on a canvas, with live components in your theme.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme-playground-dark.png">
-  <img src=".github/assets/readme-playground-light.png" alt="The nxds Playground with an indigo theme. The appearance panel sets brand color, mode, surface tone, contrast, UI scale, text size and density, and the examples follow it.">
-</picture>
-
-**[Set up Claude Design →](https://nxds.dev/getting-started/claude-design)**
-
 ## For AI agents
 
 Give your agent the nxds skills:
@@ -111,13 +100,10 @@ Every docs page is also Markdown, listed in [llms.txt](https://nxds.dev/llms.txt
 
 ## Packages
 
-| Package                                         | What it does                                        |
-| ----------------------------------------------- | --------------------------------------------------- |
-| [`nxds-cli`](packages/cli)                      | Copies nxds into your app and updates it            |
-| [`@nxds/core`](packages/core)                   | The theme engine                                    |
-| [`@nxds/eslint-plugin`](packages/eslint-plugin) | Lint rules for nxds conventions                     |
-| [`@nxds/claude-design`](packages/claude-design) | nxds as a Claude Design System                      |
-| [`plugins/nxds`](plugins/nxds)                  | The nxds skills for Claude Code and other AI agents |
+| Package                                         | What it does                    |
+| ----------------------------------------------- | ------------------------------- |
+| [`@nxds/core`](packages/core)                   | The theme engine                |
+| [`@nxds/eslint-plugin`](packages/eslint-plugin) | Lint rules for nxds conventions |
 
 ## Community
 

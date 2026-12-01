@@ -10,18 +10,8 @@ const config: StorybookConfig = {
       files: '*/!(*.test).stories.tsx',
       titlePrefix: 'Components',
     },
-    {
-      directory: '../src/blocks',
-      files: '**/!(*.test).stories.tsx',
-      titlePrefix: 'Blocks',
-    },
     '../src/**/*.test.stories.tsx',
     '../src/components/appearance/**/*.stories.tsx',
-    '../src/patterns/**/*.stories.tsx',
-    '../src/stories/**/*.stories.tsx',
-    // Docs pages we write by hand. They attach to a shipped story file and
-    // never ship themselves.
-    '../src/**/*.mdx',
   ],
   addons: [
     '@storybook/addon-docs',

@@ -8,31 +8,15 @@ import { beforeAll, describe, expect, it } from 'vitest';
 // scope and set variables. Tailwind's own internals are allowed by name.
 
 const TAILWIND_DIR = resolve(process.cwd(), 'packages/tailwind');
-const COMPONENT_SOURCES = ['packages/react/src', 'packages/vue/src'].map(
-  (root) => resolve(process.cwd(), root)
-);
+const COMPONENT_SOURCE = resolve(process.cwd(), 'packages/react/src');
 const SCOPE = String.raw`(?::root|:host|\.dark|\[data-[a-z-]+=['"]?[a-z0-9-]+['"]?\])+`;
 const VARIABLE_SCOPE = new RegExp(`^${SCOPE}(?: ${SCOPE})*$`);
 const NXDS_CLASS = /^\.nx\\:/;
 // Tailwind's registered-property fallbacks for older engines.
 const TAILWIND_PROPERTIES_RULE = '*, ::before, ::after, ::backdrop';
 const TAILWIND_KEYFRAMES = new Set(['spin', 'ping', 'pulse', 'bounce']);
-// tw-animate-css, which the Install page's entry imports beside nxds.css.
-const TW_ANIMATE_KEYFRAMES = new Set([
-  'enter',
-  'exit',
-  'accordion-down',
-  'accordion-up',
-  'collapsible-down',
-  'collapsible-up',
-  'caret-blink',
-]);
-// The entry the Install page tells consumers to import.
-const CONSUMER_ENTRY = [
-  "@import './nxds.css';",
-  "@import 'tw-animate-css';",
-  "@import '../react/src/components/progress/progress.css';",
-].join('\n');
+// The stylesheet consumers import.
+const CONSUMER_ENTRY = "@import './nxds.css';";
 
 interface Rule {
   selector: string;
@@ -44,16 +28,14 @@ let rules: Rule[] = [];
 
 function nxdsCandidates(): string[] {
   const candidates = new Set<string>();
-  for (const root of COMPONENT_SOURCES) {
-    for (const file of readdirSync(root, {
-      recursive: true,
-      encoding: 'utf8',
-    })) {
-      if (!/\.(?:tsx?|vue)$/.test(file)) continue;
-      const source = readFileSync(resolve(root, file), 'utf8');
-      for (const [candidate] of source.matchAll(/nx:[^\s'"`{}]+/g)) {
-        candidates.add(candidate);
-      }
+  for (const file of readdirSync(COMPONENT_SOURCE, {
+    recursive: true,
+    encoding: 'utf8',
+  })) {
+    if (!/\.tsx?$/.test(file)) continue;
+    const source = readFileSync(resolve(COMPONENT_SOURCE, file), 'utf8');
+    for (const [candidate] of source.matchAll(/nx:[^\s'"`{}]+/g)) {
+      candidates.add(candidate);
     }
   }
   return [...candidates];
@@ -167,9 +149,7 @@ describe('generated CSS scope', () => {
     );
     expect(names.length).toBeGreaterThan(0);
     for (const name of names) {
-      if (TAILWIND_KEYFRAMES.has(name) || TW_ANIMATE_KEYFRAMES.has(name)) {
-        continue;
-      }
+      if (TAILWIND_KEYFRAMES.has(name)) continue;
       expect(name).toMatch(/^nx-/);
     }
   });

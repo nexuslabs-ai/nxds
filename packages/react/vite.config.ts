@@ -12,7 +12,6 @@ const entries = Object.fromEntries(
   [
     'index',
     'lib/utils',
-    'components/code-block/code-block-theme',
     clientEntry,
     'components/appearance/provider/server',
   ].map((name) => [name, path.resolve(__dirname, `src/${name}.ts`)])
@@ -30,8 +29,6 @@ export default defineConfig({
         '**/*.stories.tsx',
         'src/storybook.tsx',
         'src/stories/**',
-        'src/blocks/**',
-        'src/patterns/**',
       ],
       bundleTypes: true,
       outDirs: ['dist', { dir: 'dist', moduleFormat: 'cjs' }],
@@ -47,18 +44,7 @@ export default defineConfig({
       cssFileName: 'react',
     },
     rollupOptions: {
-      external: [
-        '@nxds/core',
-        'react',
-        'react-dom',
-        'react/jsx-runtime',
-        'embla-carousel-react',
-        'react-day-picker',
-        'react-resizable-panels',
-        'recharts',
-        'sonner',
-        'vaul',
-      ],
+      external: ['@nxds/core', 'react', 'react-dom', 'react/jsx-runtime'],
       output: {
         banner: (chunk) =>
           chunk.isEntry && chunk.name === clientEntry ? "'use client';" : '',
@@ -67,12 +53,6 @@ export default defineConfig({
           react: 'React',
           'react-dom': 'ReactDOM',
           'react/jsx-runtime': 'jsxRuntime',
-          'embla-carousel-react': 'EmblaCarouselReact',
-          'react-day-picker': 'ReactDayPicker',
-          'react-resizable-panels': 'ReactResizablePanels',
-          recharts: 'Recharts',
-          sonner: 'Sonner',
-          vaul: 'Vaul',
         },
       },
     },
