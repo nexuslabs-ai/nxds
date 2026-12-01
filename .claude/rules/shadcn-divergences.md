@@ -8,8 +8,8 @@ linter.
 **Mechanical checks live in `@nxds/nx-class-conventions`**, which fails
 `pnpm lint` for the wrong prefix order, a banned `accent` token, an incomplete
 semantic token path, or a raw primitive colour. Available token names are in
-`SEMANTIC_TOKEN_REGISTRY` (`packages/core/src/lib/token-registry.ts`); the
-emitted utilities are in `packages/tailwind/nxds.css`. Read those, not a table
+the `@theme` block of `packages/react/src/index.css`, beside the custom
+utilities. Read those, not a table
 here.
 
 ## The `nx:` prefix

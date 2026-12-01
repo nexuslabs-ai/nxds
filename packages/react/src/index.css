@@ -1,15 +1,80 @@
-/* @nxds/react component styles.
- *
- * Ships UTILITIES ONLY — design tokens are NOT emitted here. We @reference the
- * nxds theme so Tailwind can generate utilities against it (and resolve the
- * composite @utility / @custom-variant definitions) without outputting any
- * `--color-*` / `--nx-color-*` variables. Consumers supply the tokens by
- * importing `@nxds/tailwind`; that way importing this file can never re-define
- * (and thus override / stale-out) a consumer's tokens.
- */
+/* @nxds/react styles: Tailwind with the `nx:` prefix, the tokens Button uses
+ * and the utilities Tailwind doesn't have. Light theme only. With the prefix,
+ * Tailwind emits each token as an `--nx-*` variable. */
 @layer theme, base, components, utilities;
 @import 'tailwindcss/theme.css' layer(theme) prefix(nx);
 @import 'tailwindcss/utilities.css' layer(utilities) prefix(nx) source(none);
 @source './components';
-@source './lib';
-@reference '@nxds/tailwind';
+
+@theme {
+  --color-*: initial;
+
+  --color-foreground: oklch(0.1408 0.0044 285.823);
+  --color-container: oklch(1 0 0);
+  --color-container-hover: oklch(0.9811 0.002 285.9);
+  --color-container-active: oklch(0.9657 0.002 285.9);
+  --color-disabled: oklch(0.9657 0.002 285.9);
+  --color-disabled-foreground: oklch(0.5704 0.0044 285.823);
+  --color-border-default: oklch(0.1448 0 0 / 0.0884);
+  --color-border-disabled: oklch(0.1448 0 0 / 0.0884);
+  --color-focus-default: oklch(0.3884 0 0);
+
+  --color-primary-background: oklch(0.1448 0 0);
+  --color-primary-background-hover: oklch(0.207 0 0);
+  --color-primary-background-active: oklch(0.118 0 0);
+  --color-primary-foreground: oklch(1 0 0);
+  --color-primary-disabled: oklch(0.765 0 0);
+  --color-primary-subtle-foreground: oklch(0.3884 0 0);
+
+  --color-secondary-background: oklch(0.945 0 0);
+  --color-secondary-background-hover: oklch(0.87 0 0);
+  --color-secondary-background-active: oklch(0.765 0 0);
+  --color-secondary-foreground: oklch(0 0 0);
+  --color-secondary-disabled: oklch(0.985 0 0);
+
+  --color-error-background: oklch(0.577 0.2523 27.926);
+  --color-error-background-hover: oklch(0.505 0.2209 27.946);
+  --color-error-background-active: oklch(0.42 0.1838 28.144);
+  --color-error-foreground: oklch(1 0 0);
+  --color-error-disabled: oklch(0.808 0.1333 28.058);
+  --color-error-subtle-foreground: oklch(0.3992 0.1837 27.926);
+  --color-error-subtle-hover: oklch(0.936 0.0399 27.342);
+  --color-error-subtle-active: oklch(0.885 0.0747 27.394);
+
+  --radius-base: 4px;
+  --border-width-default: 1px;
+}
+
+@utility size-icon-glyph-default {
+  width: 16px;
+  height: 16px;
+  --nx-icon-size: 16px;
+}
+
+/* Stroked icons draw a 1.5px line at 16px, whatever their `strokeWidth`. */
+@utility icon-stroke {
+  &:is(svg),
+  &:is(svg) *,
+  & svg,
+  & svg * {
+    stroke-width: calc(0.5px + var(--nx-icon-size, 16px) * 0.0625);
+    vector-effect: non-scaling-stroke;
+  }
+}
+
+@utility typography-label-default {
+  font-family:
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    'Helvetica Neue',
+    Arial,
+    sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  letter-spacing: 0px;
+}

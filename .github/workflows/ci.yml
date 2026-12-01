@@ -122,11 +122,6 @@ jobs:
           pnpm turbo build
           node scripts/audit-turbo-outputs.js --post-build
 
-      # Reads the built @nxds/core runtime's token registry, so it
-      # runs after the build rather than beside the token regeneration.
-      - name: Tailwind class-ref audit
-        run: pnpm --filter @nxds/core audit:class-refs
-
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -176,17 +171,8 @@ jobs:
       - name: TypeScript check
         run: pnpm turbo typecheck
 
-      - name: Core runtime export contract
-        run: pnpm --filter @nxds/core audit:runtime-exports
-
-      - name: Core dist-type contract
-        run: pnpm --filter @nxds/core typecheck:dist
-
       - name: React dist-type contract
         run: pnpm --filter @nxds/react typecheck:dist
-
-      - name: Tailwind and CSS export contract
-        run: node scripts/typecheck-tailwind-dist.mjs
 
   # ============================================
   # React Package Jobs
@@ -212,83 +198,8 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build @nxds/core
-        run: pnpm --filter @nxds/core build
-
       - name: Run unit tests
         run: pnpm test:unit
-
-  audit-tokens:
-    name: Audit Tokens
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Install pnpm
-        uses: pnpm/action-setup@v4
-
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version-file: '.nvmrc'
-          cache: 'pnpm'
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      # Run BEFORE the regen step so the build doesn't run on a broken
-      # mode-file set. Validator is stdlib-only and runs in well under a
-      # second — fail-fast for the cheapest possible signal.
-      - name: Validate spacing mode files
-        run: pnpm validate:spacing-modes
-
-      # Fails when a spacing-*.json file uses a px step that the committed
-      # canonical-step-set.json lacks, or the set keeps a step no file uses.
-      # Same fail-fast tier as the validator above — stdlib-only, sub-second.
-      - name: Check canonical step set freshness
-        run: pnpm --filter @nxds/core refresh:canonical-set --check
-
-      - name: Check token scales freshness
-        run: pnpm --filter @nxds/core generate:scales --check
-
-      - name: Regenerate token outputs (tailwind)
-        id: regen
-        run: |
-          set -euo pipefail
-          pnpm tokens:tailwind
-
-      - name: Check token output freshness
-        if: ${{ !cancelled() && steps.regen.conclusion == 'success' }}
-        # `git status --porcelain` (not `git diff`) so untracked new files also fail.
-        run: |
-          set -euo pipefail
-          DIRTY=$(git status --porcelain -- \
-            packages/tailwind)
-          if [ -n "$DIRTY" ]; then
-            echo "::error::Token output is stale. Affected paths:"
-            echo "$DIRTY"
-            echo "::error::Run 'pnpm tokens:tailwind' and commit the result."
-            exit 1
-          fi
-
-      - name: APCA contrast vitest sweep
-        if: ${{ !cancelled() && steps.regen.conclusion == 'success' }}
-        run: pnpm --filter @nxds/core audit:contrast
-
-      - name: Color-blind audit
-        if: ${{ !cancelled() && steps.regen.conclusion == 'success' }}
-        run: pnpm audit:colorblind
-
-      - name: Token-mode codename audit
-        if: ${{ !cancelled() && steps.regen.conclusion == 'success' }}
-        run: pnpm audit:mode-codenames
-
-      - name: Token-mode distinctness audit
-        if: ${{ !cancelled() && steps.regen.conclusion == 'success' }}
-        run: pnpm audit:mode-distinctness
 
   test-react:
     name: Story Tests
@@ -309,12 +220,6 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
-
-      # The AdjustContrast story imports @nxds/core, which is consumed via
-      # its built dist/runtime entry (package.json exports). Build it so
-      # Storybook/Vite can resolve the package during the story tests.
-      - name: Build @nxds/core
-        run: pnpm --filter @nxds/core build
 
       - name: Cache Playwright browsers
         uses: actions/cache@v4
@@ -399,7 +304,6 @@ jobs:
       - build
       - typecheck
       - test-unit
-      - audit-tokens
       - test-react
       - build-storybook
       - bundle-size

@@ -5,16 +5,15 @@
 
 ## Scope
 
-A test earns its place only when it pins behaviour a consumer of the design system would see. nxds has exactly four kinds:
+A test earns its place only when it pins behaviour a consumer of the design system would see. nxds has exactly three kinds:
 
-| Kind                  | Lives in                                     | Pins                                                                                                                                                                                                                                                                             |
-| --------------------- | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Component stories** | `packages/react/src/**/*.stories.tsx`        | Component behaviour and accessibility, via `play` functions and the axe check on every story                                                                                                                                                                                     |
-| **Core engine**       | `packages/core/src/lib/*.test.ts`            | Derived-theme contrast and legibility, colour-blind separation, registry/engine agreement, first-paint script, perceptual-ramp shade grid, token catalogue agreement with the generated CSS, compiled CSS scope (only `nx:` classes and `--nx-*` variables), token-file manifest |
-| **`cn` merge**        | `packages/react/src/lib/utils.test.ts`       | `cn` resolving conflicts between nxds `nx:` utilities                                                                                                                                                                                                                            |
-| **ESLint rules**      | `packages/eslint-plugin/__tests__/*.test.js` | Each published rule reports what it should, and nothing else                                                                                                                                                                                                                     |
+| Kind                  | Lives in                                     | Pins                                                                                         |
+| --------------------- | -------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| **Component stories** | `packages/react/src/**/*.stories.tsx`        | Component behaviour and accessibility, via `play` functions and the axe check on every story |
+| **`cn` merge**        | `packages/react/src/lib/utils.test.ts`       | `cn` resolving conflicts between nxds `nx:` utilities                                        |
+| **ESLint rules**      | `packages/eslint-plugin/__tests__/*.test.js` | Each published rule reports what it should, and nothing else                                 |
 
-Components are tested through stories — see [testing-react.md](testing-react.md). A component's `X.stories.tsx` also ships to apps through `nxds-cli`, so what passes only in this repo goes in `X.test.stories.tsx`. The other three run under Vitest's `unit` project and import from `vitest` directly.
+Components are tested through stories — see [testing-react.md](testing-react.md). A component's `X.stories.tsx` also ships to apps through `nxds-cli`, so what passes only in this repo goes in `X.test.stories.tsx`. The other two run under Vitest's `unit` project and import from `vitest` directly.
 
 ## What We Don't Test
 
@@ -33,12 +32,12 @@ Components are tested through stories — see [testing-react.md](testing-react.m
 └─────────────────────────────────────────────────────────────────┘
 ```
 
-**Given input X, expect output Y** — a seed colour in, a legible theme out; source code in, a lint report out; a user action in a story, a visible result out.
+**Given input X, expect output Y** — class names in, a merged class list out; source code in, a lint report out; a user action in a story, a visible result out.
 
 ## Principles
 
 1. **Result validation over code coverage** — 90% coverage with bad assertions is worse than 60% coverage with good assertions
-2. **Real inputs over synthetic data** — Use real seed colours, real component code, genuine user flows
+2. **Real inputs over synthetic data** — Use real class names, real component code, genuine user flows
 3. **Partial matching over exact equality** — Assert on the fields you care about, not every byte
 4. **Determinism is non-negotiable** — If a test can fail randomly, it's broken
 5. **Stub the browser, not nxds** — Replace a browser API the environment lacks (e.g. `matchMedia`); never mock nxds's own functions
@@ -63,22 +62,18 @@ expect(result).toEqual(fullExpectedObject);
 ### Thresholds Over Exact Values
 
 ```typescript
-// Good - pins the behaviour: text clears its contrast floor
-expect(apcaLcForPair(map, pair)).toBeGreaterThanOrEqual(
-  TIER_THRESHOLDS[pair.tier]
-);
+// Good - pins the behaviour: the button clears the 24px target size
+expect(button.getBoundingClientRect().height).toBeGreaterThanOrEqual(24);
 
 // Bad - pins today's output: any intended colour change fails the test
-expect(map['--nx-color-foreground']).toBe('oklch(0.2 0 0)');
+expect(getComputedStyle(button).color).toBe('oklch(1 0 0)');
 ```
 
 ### Error Assertions
 
 ```typescript
-// Good - checks the diagnostic, not just that something threw
-expect(() => adjustContrast('not-a-color')).toThrow(
-  /cannot parse input 'not-a-color'/
-);
+// Good - checks which diagnostic the rule reports, not just that it reported
+{ code: "const c = 'nx:bg-blue-500';", errors: [{ messageId: 'rawPrimitive' }] }
 ```
 
 ## Anti-Patterns to Avoid
@@ -96,7 +91,7 @@ expect(() => adjustContrast('not-a-color')).toThrow(
 
 ```bash
 pnpm test               # Run all tests (unit + storybook)
-pnpm test:unit          # Core engine, cn merge, ESLint rules
+pnpm test:unit          # cn merge, ESLint rules
 pnpm test:storybook     # Every story's play function in a real browser
 ```
 

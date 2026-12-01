@@ -10,9 +10,6 @@ out
 pnpm-lock.yaml
 package-lock.json
 
-# Auto-generated CSS — produced by @nxds/core token pipeline; do not reformat
-packages/tailwind/*.css
-
 # Auto-generated code — emitted by build scripts; do not reformat
 **/__generated__/
 

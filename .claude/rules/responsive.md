@@ -74,5 +74,4 @@ For exceptions, use viewport breakpoints (`nx:sm:`, `nx:md:`, etc.) as you norma
 ## See also
 
 - [#103](https://github.com/nexuslabs-ai/nxds/issues/103) + `packages/react/src/components/{show,hide}/` (sharing `packages/react/src/lib/responsive-visibility.ts`) — the shipped `<Show>` / `<Hide>` source, stories, and spike-conclusion header
-- `packages/core/tokens/semantic/breakpoints.json` — the `--breakpoint-*` token values
 - `packages/react/src/components/dialog/dialog.tsx` — the live viewport-driven exception

@@ -5,7 +5,7 @@
 // `pnpm lint` and the pre-commit hook for every contributor — not only on
 // in-session Claude edits.
 
-export const RAW_FONT_WEIGHTS = [
+const RAW_FONT_WEIGHTS = [
   'thin',
   'extralight',
   'light',
@@ -26,7 +26,7 @@ export const RAW_LINE_HEIGHTS = [
   'loose',
 ];
 
-export const RAW_LETTER_SPACINGS = [
+const RAW_LETTER_SPACINGS = [
   'tighter',
   'tight',
   'normal',

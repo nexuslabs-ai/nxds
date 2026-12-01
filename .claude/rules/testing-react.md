@@ -38,7 +38,7 @@ imports.
 
 The import decides what a docs page shows. Importing an exported component's
 own file (`button/button.tsx`) links that component's page. Importing any other
-file from another folder (`button-group/button-group-context.ts`) copies that
+file from another folder (such as `{name}/{name}-context.ts`) copies that
 file onto the page, and does not link its folder's component.
 
 **No separate `*.test.tsx` files for components.** Tests live in stories.
@@ -246,8 +246,6 @@ import { expect, fn, userEvent, within } from 'storybook/test';
 
 A11y is automatic. Every story is checked against axe-core rules via `addon-a11y` and violations fail the test — keyboard nav, ARIA semantics, focus management, role/landmark structure. No separate a11y assertions needed.
 
-**Color contrast is APCA-gated, not axe-gated.** Axe-core's `color-contrast` rules are disabled in `preview.tsx` because they enforce WCAG 2.x ratios that don't match nxds's APCA tier model. Contrast is verified at the runtime token layer by `pnpm audit:contrast`.
-
 ## Running Tests
 
 ```bash
@@ -257,7 +255,7 @@ pnpm test
 # Run only storybook tests (components)
 pnpm test:storybook
 
-# Run only unit tests (core engine, cn merge, ESLint rules)
+# Run only unit tests (cn merge, ESLint rules)
 pnpm test:unit
 
 # Watch mode for storybook

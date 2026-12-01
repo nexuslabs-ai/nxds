@@ -1,15 +1,6 @@
-import { DEFAULT_NXDS_APPEARANCE } from '@nxds/core';
 import type { Decorator, Preview } from '@storybook/react-vite';
 
-import { nxdsPreview } from '../src/storybook';
-
-// Storybook needs the full token set to render. The shipped component CSS
-// (src/index.css) is utilities-only by design — tokens come from the consumer's
-// @nxds/tailwind — so Storybook loads them via preview.css (a CSS @import, so
-// the production build can resolve @nxds/tailwind's .css package entry).
 import './preview.css';
-
-const nxds = nxdsPreview(DEFAULT_NXDS_APPEARANCE);
 
 // Our stories sit in the middle of a full-height canvas. The wiring an app
 // gets leaves layout to the app.
@@ -27,15 +18,7 @@ const preview: Preview = {
   parameters: {
     options: {
       storySort: {
-        order: [
-          'Components',
-          'Appearance',
-          'Blocks',
-          'Patterns',
-          'Primitives',
-          'Tokens',
-          'Tests',
-        ],
+        order: ['Components', 'Tests'],
       },
     },
     // Enable Table of Contents for docs pages
@@ -45,19 +28,14 @@ const preview: Preview = {
         title: 'On this page',
       },
     },
-    // A11y violations fail tests. The contrast rules nxds turns off come from
-    // the shared wiring; contrast is APCA-gated via `pnpm audit:contrast`
-    // (see `packages/core/src/lib/apca-pairs.ts`).
-    a11y: { ...nxds.parameters.a11y, test: 'error' },
+    // A11y violations fail tests.
+    a11y: { test: 'error' },
     controls: {
       matchers: {
         color: /(background|color)$/i,
         date: /Date$/i,
       },
     },
-    // Disable Storybook's built-in background selector: the wiring paints the
-    // canvas from the theme.
-    backgrounds: { disable: true },
     // Use fullscreen layout so the centered canvas fills the whole canvas
     layout: 'fullscreen',
     viewport: {
@@ -77,11 +55,7 @@ const preview: Preview = {
       },
     },
   },
-  initialGlobals: nxds.initialGlobals,
-  globalTypes: nxds.globalTypes,
-  // The first decorator is the innermost: the appearance provider wraps the
-  // centered canvas.
-  decorators: [CenteredCanvas, ...nxds.decorators],
+  decorators: [CenteredCanvas],
 };
 
 export default preview;

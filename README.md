@@ -102,7 +102,6 @@ Every docs page is also Markdown, listed in [llms.txt](https://nxds.dev/llms.txt
 
 | Package                                         | What it does                    |
 | ----------------------------------------------- | ------------------------------- |
-| [`@nxds/core`](packages/core)                   | The theme engine                |
 | [`@nxds/eslint-plugin`](packages/eslint-plugin) | Lint rules for nxds conventions |
 
 ## Community

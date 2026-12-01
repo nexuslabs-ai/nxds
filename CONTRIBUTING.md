@@ -38,9 +38,7 @@ That's the whole first-time setup. It also wires the Husky pre-commit hook, whic
 
 | Path                     | Purpose                                                                                     |
 | ------------------------ | ------------------------------------------------------------------------------------------- |
-| `packages/core`          | `@nxds/core`: the theme engine, its DTCG tokens and the token CSS emitters                  |
-| `packages/tailwind`      | The generated Tailwind theme with the `nx:` prefix (copied into apps, not published)        |
-| `packages/react`         | React components on Radix UI                                                                |
+| `packages/react`         | React components on Radix UI, with their tokens in `src/index.css`                          |
 | `packages/eslint-plugin` | `@nxds/eslint-plugin`: the rules that enforce nxds conventions                              |
 | `docs-mcp`               | The docs-MCP server image (see [AI Documentation MCP](#ai-documentation-mcp-nxds-docs-mcp)) |
 
@@ -58,14 +56,14 @@ If you use Claude Code or Codex, run **`make up`** so the docs-MCP is available 
 ## Before you push
 
 ```bash
-make verify       # the full gate: lint + format check + typecheck + tests + token/a11y/browser audits
+make verify       # the full gate: lint + format check + typecheck + tests + a11y and agent-mirror audits
 ```
 
 `make verify` is what CI gates on, run locally. For the fast inner loop:
 
 - `make lint` — ESLint (cheap; run it constantly)
 - `make typecheck` — `tsc` across the packages
-- `pnpm test:unit` — just the unit tests (core engine, `cn` merge, ESLint rules)
+- `pnpm test:unit` — just the unit tests (`cn` merge, ESLint rules)
 - `pnpm test:storybook:ui` — the interactive debugger when a story's `play` function fails
 
 The pre-commit hook already formats and `nx:`-lints staged files, so you rarely format by hand (`pnpm format` does a full-tree pass if you want one).
@@ -74,13 +72,13 @@ The pre-commit hook already formats and `nx:`-lints staged files, so you rarely 
 
 `make help` prints these with descriptions. The full set:
 
-| Group        | Targets                                                     |
-| ------------ | ----------------------------------------------------------- |
-| **Setup**    | `setup` · `fresh` (clean + install + build) · `clean`       |
-| **Dev**      | `dev` · `dev-all`                                           |
-| **Build**    | `build` · `tokens` (regenerate token CSS from `@nxds/core`) |
-| **Quality**  | `lint` · `typecheck` · `audit` · `verify`                   |
-| **Docs MCP** | `up` · `down` · `serve` · `publish`                         |
+| Group        | Targets                                               |
+| ------------ | ----------------------------------------------------- |
+| **Setup**    | `setup` · `fresh` (clean + install + build) · `clean` |
+| **Dev**      | `dev` · `dev-all`                                     |
+| **Build**    | `build`                                               |
+| **Quality**  | `lint` · `typecheck` · `audit` · `verify`             |
+| **Docs MCP** | `up` · `down` · `serve` · `publish`                   |
 
 Anything not wrapped is still a plain pnpm script (`pnpm test`, `pnpm test:storybook:ui`, the per-package `audit:*`).
 
@@ -98,10 +96,9 @@ preference — the `unit` project's `include` list in `vitest.config.ts` is one
 glob per non-story row of [`.claude/rules/testing.md`](.claude/rules/testing.md)
 § Scope, and a component test file matches none of them.
 
-Outside stories, three kinds of unit test exist, all under the `unit` project
-(jsdom): the core engine's behaviour (`packages/core/src/lib`), the nxds `cn`
-merge (`packages/react/src/lib/utils.test.ts`) and the ESLint plugin's rules
-(`packages/eslint-plugin/__tests__`). Repo scripts and hooks have no tests of
+Outside stories, two kinds of unit test exist, both under the `unit` project:
+the nxds `cn` merge (`packages/react/src/lib/utils.test.ts`) and the ESLint
+plugin's rules (`packages/eslint-plugin/__tests__`). Repo scripts and hooks have no tests of
 their own, and nothing uses snapshots.
 
 The spec lives in the rules, not here — what earns a test and what is
@@ -117,8 +114,8 @@ coverage; this section is orientation only.
 
 | Command                  | What it does                                                      |
 | ------------------------ | ----------------------------------------------------------------- |
-| `pnpm test`              | every vitest project — `unit` (jsdom) + `storybook` (Chromium)    |
-| `pnpm test:unit`         | unit only — core engine, `cn` merge, ESLint rules                 |
+| `pnpm test`              | every vitest project — `unit` + `storybook` (Chromium)            |
+| `pnpm test:unit`         | unit only — `cn` merge, ESLint rules                              |
 | `pnpm test:storybook`    | every story's play function in a real browser                     |
 | `pnpm test:storybook:ui` | **debugger** — Vitest's interactive UI when a play function fails |
 
@@ -144,20 +141,7 @@ The stories a component ships are listed in [`testing-react.md`](.claude/rules/t
 
 ## Change a token
 
-Edit the token's source in `packages/core`, then run `make tokens`. It regenerates `packages/core/src/lib/token-scales.generated.ts` and the CSS in `packages/tailwind`.
-
-| Token                                                  | Source                                                                                                                                                                  |
-| ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Color                                                  | The engine derives it: `packages/core/src/lib/derive-theme.ts` and `surface-ladder.ts`. The palettes it starts from are in `packages/core/tokens/primitives/color.json` |
-| Spacing                                                | `packages/core/tokens/semantic/spacing-{density}.json`, one file of px steps and roles per density                                                                      |
-| Breakpoints, z-index                                   | `packages/core/tokens/semantic/`                                                                                                                                        |
-| Radius, shadow, border width, motion, typography, icon | The DTCG files in `packages/core/tokens/primitives/`                                                                                                                    |
-| Typography and shadow composites                       | `packages/core/tokens/styles/typography.json` and `shadows.json`                                                                                                        |
-| UI scale factors                                       | `packages/core/src/token-source/ui-scale.ts`                                                                                                                            |
-
-A new or renamed token file needs an import in `packages/core/src/catalogue/token-files.ts`. `pnpm test:unit` fails until that list matches the files on disk.
-
-A spacing value outside the canonical step set fails the pre-commit hook and CI. If a density file needs a new step, run `pnpm --filter @nxds/core refresh:canonical-set` and commit the `canonical-step-set.json` it writes.
+Tokens live in the `@theme` block of `packages/react/src/index.css`, light theme only. Tailwind emits each one as an `--nx-*` variable and builds the `nx:` utilities from it. Add a token there only when a component uses it.
 
 ---
 
@@ -221,14 +205,12 @@ The file applies in every MCP client, so you don't edit the repo config. A user-
 
 ## Releasing
 
-Releases are driven by [changesets](https://github.com/changesets/changesets) and the [`Release`](.github/workflows/release.yml) workflow. Two packages publish to npm; everything else is either internal or copy/own.
+Releases are driven by [changesets](https://github.com/changesets/changesets) and the [`Release`](.github/workflows/release.yml) workflow. One package publishes to npm; everything else is either internal or copy/own.
 
-| Package               | Published? | Why                                                                     |
-| --------------------- | ---------- | ----------------------------------------------------------------------- |
-| `@nxds/core`          | **npm**    | Framework-agnostic runtime engine; copied component code imports it     |
-| `@nxds/eslint-plugin` | **npm**    | Lint guardrails consumers install and use                               |
-| `@nxds/tailwind`      | copy/own   | Generated token CSS — consumers regenerate with their own token choices |
-| `@nxds/react`         | copy/own   | Components are copied and owned; delivered by the `nxds` CLI            |
+| Package               | Published? | Why                                                          |
+| --------------------- | ---------- | ------------------------------------------------------------ |
+| `@nxds/eslint-plugin` | **npm**    | Lint guardrails consumers install and use                    |
+| `@nxds/react`         | copy/own   | Components are copied and owned; delivered by the `nxds` CLI |
 
 Everything lives under the `@nxds` scope — the published packages on npm and the ESLint plugin's **rule namespace** (rules are referenced as `@nxds/*`, e.g. `@nxds/no-render-prop-types`). The rule namespace is a flat-config key the plugin registers, independent of the npm package name; it is kept in lockstep with the scope so the repo reads consistently.
 
@@ -248,7 +230,7 @@ The release job runs in the **`npm`** environment, whose only deployment branch 
 
 ### Day-to-day: adding a changeset
 
-Any PR that changes `@nxds/core`, `@nxds/eslint-plugin` or what `@nxds/react` installs includes a changeset describing the bump. An `@nxds/react` bump is what gives apps a new release to `nxds update` to:
+Any PR that changes `@nxds/eslint-plugin` or what `@nxds/react` installs includes a changeset describing the bump. An `@nxds/react` bump is what gives apps a new release to `nxds update` to:
 
 ```bash
 pnpm changeset        # pick packages + semver bump, write a summary
@@ -261,12 +243,12 @@ Commit the generated `.changeset/*.md` file with your PR. Until 1.0, use `minor`
 The `Release` workflow runs on every push to `main`:
 
 1. **Collect** — with unreleased changesets present, it opens/updates a **"Version Packages"** PR that bumps versions and writes `CHANGELOG.md`s.
-2. **Publish** — when you merge that PR (changesets consumed), the next run builds the packages and runs `changeset publish`, pushing `@nxds/core` and `@nxds/eslint-plugin` to npm with provenance. Private packages are skipped automatically.
+2. **Publish** — when you merge that PR (changesets consumed), the next run builds the packages and runs `changeset publish`, pushing `@nxds/eslint-plugin` to npm with provenance. Private packages are skipped automatically.
 
-`@nxds/core` and `@nxds/eslint-plugin` were bootstrapped at `0.7.2` and `0.4.0` by the manual publish, so those two versions carry no provenance. Provenance starts with the first release the workflow publishes. Verify any release with a fresh external install:
+`@nxds/eslint-plugin` was bootstrapped at `0.4.0` by the manual publish, so that version carries no provenance. Provenance starts with the first release the workflow publishes. Verify any release with a fresh external install:
 
 ```bash
-npm install @nxds/core @nxds/eslint-plugin
+npm install @nxds/eslint-plugin
 ```
 
 To version locally without publishing (e.g. to preview the bump): `pnpm version-packages`.

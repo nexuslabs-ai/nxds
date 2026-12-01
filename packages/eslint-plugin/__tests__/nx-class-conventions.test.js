@@ -1,14 +1,7 @@
 import { RuleTester } from 'eslint';
-import fs from 'fs';
-import path from 'path';
-import { fileURLToPath } from 'url';
-import { describe, expect, it } from 'vitest';
+import { describe, it } from 'vitest';
 
 import plugin from '../src/index.js';
-import {
-  RAW_FONT_WEIGHTS,
-  RAW_LETTER_SPACINGS,
-} from '../src/rules/nx-class-conventions.js';
 
 RuleTester.describe = describe;
 RuleTester.it = it;
@@ -461,40 +454,4 @@ ruleTester.run('nx-class-conventions', rule, {
       errors: [{ messageId: 'unstrokedIcon' }, { messageId: 'plainIconSize' }],
     },
   ],
-});
-
-describe('raw typography guard drift checks', () => {
-  it('keeps raw font-weight names aligned with the typography primitive tokens', () => {
-    const dir = path.dirname(fileURLToPath(import.meta.url));
-    const tokens = JSON.parse(
-      fs.readFileSync(
-        path.resolve(
-          dir,
-          '../../core/tokens/primitives/typography/typography-default.json'
-        ),
-        'utf8'
-      )
-    );
-
-    expect([...Object.keys(tokens.weight)].sort()).toEqual(
-      [...RAW_FONT_WEIGHTS].sort()
-    );
-  });
-
-  it('keeps raw letter-spacing names aligned with the typography primitive tokens', () => {
-    const dir = path.dirname(fileURLToPath(import.meta.url));
-    const tokens = JSON.parse(
-      fs.readFileSync(
-        path.resolve(
-          dir,
-          '../../core/tokens/primitives/typography/typography-default.json'
-        ),
-        'utf8'
-      )
-    );
-
-    expect([...Object.keys(tokens.letterspacing)].sort()).toEqual(
-      [...RAW_LETTER_SPACINGS].sort()
-    );
-  });
 });

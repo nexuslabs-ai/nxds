@@ -280,7 +280,7 @@ _Components and styling_
 _Tests_
 
 - _Adding or changing a component, hook, or utility?_
-  -> **Components: stories are the tests** — no `*.test.tsx`; write play functions in `*.stories.tsx`, importing from `storybook/test` (never `@storybook/test` or `@testing-library/react`). Cover the required-story matrix (Default, each variant + size, Disabled, Click + Keyboard interaction, WithDataAttributes, `asChild` if applicable, edge cases, and the `AllVariants` showcase). a11y is automatic via addon-a11y — don't add manual `axe()` calls; colour contrast is APCA-gated, not axe-gated (`pnpm audit:contrast`). **Everything else:** the only non-story tests are the three in `testing.md` § Scope — core engine, `cn` merge, ESLint rules. Hooks, apps, and repo scripts get none, and nothing takes a snapshot. Assert input → output with partial matching on real inputs; never commit `skip` / `only`. (`testing-react.md`, `testing.md`)
+  -> **Components: stories are the tests** — no `*.test.tsx`; write play functions in `*.stories.tsx`, importing from `storybook/test` (never `@storybook/test` or `@testing-library/react`). Cover the required-story matrix (Default, each variant + size, Disabled, Click + Keyboard interaction, WithDataAttributes, `asChild` if applicable, edge cases, and the `AllVariants` showcase). a11y is automatic via addon-a11y — don't add manual `axe()` calls. **Everything else:** the only non-story tests are the three in `testing.md` § Scope — core engine, `cn` merge, ESLint rules. Hooks, apps, and repo scripts get none, and nothing takes a snapshot. Assert input → output with partial matching on real inputs; never commit `skip` / `only`. (`testing-react.md`, `testing.md`)
 
 _Diagnostic noise_
 

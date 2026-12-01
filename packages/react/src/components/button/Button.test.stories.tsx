@@ -153,27 +153,17 @@ export const IconSize: Story = {
           Add to favorites
         </Button>
       </div>
-      <div data-density="compact" className="nx:flex nx:items-center nx:gap-2">
-        <Button startIcon={<DownloadSimpleIcon />}>Download</Button>
-        <Button iconOnly startIcon={<StarIcon />}>
-          Add to favorites
-        </Button>
-      </div>
     </div>
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const iconToken = parseFloat(
-      getComputedStyle(canvasElement).getPropertyValue(
-        '--nx-icon-glyph-default'
-      )
-    );
     const icons = canvasElement.querySelectorAll('button svg');
     await expect(icons).toHaveLength(canvas.getAllByRole('button').length);
+    // Icons are 16px at every Button size.
     for (const svg of icons) {
       const { width, height } = svg.getBoundingClientRect();
-      await expect(width).toBe(iconToken);
-      await expect(height).toBe(iconToken);
+      await expect(width).toBe(16);
+      await expect(height).toBe(16);
     }
   },
 };

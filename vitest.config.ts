@@ -4,18 +4,6 @@ import path from 'path';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
-  resolve: {
-    alias: [
-      {
-        find: /^@nxds\/core$/,
-        replacement: path.resolve(__dirname, './packages/core/src/index.ts'),
-      },
-      {
-        find: /^@\//,
-        replacement: `${path.resolve(__dirname, './packages/react/src')}/`,
-      },
-    ],
-  },
   optimizeDeps: {
     include: [
       'react',
@@ -28,16 +16,13 @@ export default defineConfig({
   test: {
     // Use projects feature (Vitest 4)
     projects: [
-      // Core engine, the `cn` merge and ESLint rules - jsdom for the
-      // first-paint script tests. One glob per non-story row of testing.md
-      // § Scope; the stories row belongs to the `storybook` project.
+      // The `cn` merge and ESLint rules. One glob per non-story row of
+      // testing.md § Scope; the stories row belongs to the `storybook` project.
       {
         extends: true,
         test: {
           name: 'unit',
-          environment: 'jsdom',
           include: [
-            'packages/core/src/lib/*.test.ts',
             'packages/react/src/lib/utils.test.ts',
             'packages/eslint-plugin/__tests__/*.test.js',
           ],
@@ -45,7 +30,7 @@ export default defineConfig({
       },
       // Story tests - real browser via Playwright
       {
-        extends: true, // Inherit resolve.alias from root config
+        extends: true,
         plugins: [
           storybookTest({
             configDir: path.resolve(__dirname, 'packages/react/.storybook'),

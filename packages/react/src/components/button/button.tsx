@@ -5,8 +5,6 @@ import * as React from 'react';
 import { Slot } from '@radix-ui/react-slot';
 
 import { cn } from '../../lib/utils';
-import { ButtonGroupSizeContext } from '../button-group/button-group-context';
-import { Spinner } from '../spinner/spinner';
 
 import { type ButtonVariants, buttonVariants } from './button-variants';
 
@@ -16,7 +14,7 @@ interface ButtonBaseProps
     Omit<React.ComponentProps<'button'>, 'children'>,
     Omit<ButtonVariants, 'iconOnly'> {
   /**
-   * Disables the button and shows a spinner in place of its content.
+   * Disables the button and shows `...` in place of its content.
    */
   loading?: boolean;
 }
@@ -30,7 +28,7 @@ interface ButtonWithTextProps extends ButtonBaseProps {
 
   /**
    * Renders the child, such as an `<a>`, with button styles.
-   * The `loading` spinner and icon slots then don't render.
+   * The `loading` indicator and icon slots then don't render.
    */
   asChild?: boolean;
 
@@ -56,7 +54,7 @@ interface ButtonIconOnlyProps extends ButtonBaseProps {
 
   /**
    * Renders the child, such as an `<a>`, with button styles.
-   * The `loading` spinner and icon slots then don't render.
+   * The `loading` indicator and icon slots then don't render.
    */
   asChild?: false;
 
@@ -102,7 +100,7 @@ function ButtonIcon({
   );
 }
 
-/** Icon slots and label content; loading renders spinner-only visually. */
+/** Icon slots and label content; loading shows only `...` visually. */
 function ButtonContent({
   loading,
   iconOnly,
@@ -131,10 +129,13 @@ function ButtonContent({
         <span data-slot="button-loading-label" className="nx:opacity-0">
           {label}
         </span>
-        <Spinner
+        <span
           aria-hidden="true"
+          data-slot="button-loading-indicator"
           className="nx:absolute nx:left-1/2 nx:top-1/2 nx:-translate-x-1/2 nx:-translate-y-1/2"
-        />
+        >
+          ...
+        </span>
       </span>
     );
 
@@ -155,7 +156,7 @@ function Button({
   asChild = false,
   className,
   variant = 'default',
-  size,
+  size = 'default',
   iconOnly = false,
   loading = false,
   disabled,
@@ -168,21 +169,15 @@ function Button({
   'aria-disabled': ariaDisabled,
   ...props
 }: ButtonProps) {
-  // Inherit the enclosing ButtonGroup's size when no explicit size is set, so a
-  // Button nested inside a trigger wrapper (a split button) still picks it up.
-  const groupSize = React.useContext(ButtonGroupSizeContext);
-  const semanticSize = size ?? groupSize ?? 'default';
   const isDisabled = disabled || loading;
 
   const sharedProps = {
     'data-slot': 'button',
     'data-variant': variant,
-    'data-size': semanticSize,
+    'data-size': size,
     'data-icon-only': iconOnly || undefined,
     'data-loading': loading || undefined,
-    className: cn(
-      buttonVariants({ variant, size: semanticSize, iconOnly, className })
-    ),
+    className: cn(buttonVariants({ variant, size, iconOnly, className })),
     'aria-busy': loading || ariaBusy || undefined,
     'aria-disabled': isDisabled || ariaDisabled || undefined,
   };

@@ -4,17 +4,13 @@ import path from 'path';
 import { defineConfig } from 'vite';
 import dts from 'vite-plugin-dts';
 
-const clientEntry = 'components/appearance/provider/index';
-
 // Named after the source path, so each entry's bundled types land at the
 // same dist path as its source.
 const entries = Object.fromEntries(
-  [
-    'index',
-    'lib/utils',
-    clientEntry,
-    'components/appearance/provider/server',
-  ].map((name) => [name, path.resolve(__dirname, `src/${name}.ts`)])
+  ['index', 'lib/utils'].map((name) => [
+    name,
+    path.resolve(__dirname, `src/${name}.ts`),
+  ])
 );
 
 export default defineConfig({
@@ -27,7 +23,6 @@ export default defineConfig({
         '**/*.test.ts',
         '**/*.test.tsx',
         '**/*.stories.tsx',
-        'src/storybook.tsx',
         'src/stories/**',
       ],
       bundleTypes: true,
@@ -44,12 +39,9 @@ export default defineConfig({
       cssFileName: 'react',
     },
     rollupOptions: {
-      external: ['@nxds/core', 'react', 'react-dom', 'react/jsx-runtime'],
+      external: ['react', 'react-dom', 'react/jsx-runtime'],
       output: {
-        banner: (chunk) =>
-          chunk.isEntry && chunk.name === clientEntry ? "'use client';" : '',
         globals: {
-          '@nxds/core': 'NxdsCore',
           react: 'React',
           'react-dom': 'ReactDOM',
           'react/jsx-runtime': 'jsxRuntime',

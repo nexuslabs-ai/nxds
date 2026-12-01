@@ -3,10 +3,6 @@
   "version": "0.19.0",
   "private": true,
   "description": "React components built with Radix UI and Tailwind CSS",
-  "//": [
-    "@nxds/core is a runtime dependency of @nxds/react/appearance; Vite marks it external so the runtime theme engine is consumed from @nxds/core, not bundled into @nxds/react.",
-    "Tracked for restructure: https://github.com/nexuslabs-ai/nxds/issues/66 (move to @nxds/tailwind dependsOn @nxds/core#build:tailwind in turbo)."
-  ],
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.mjs",
@@ -32,26 +28,6 @@
         "default": "./dist/lib/utils.cjs"
       }
     },
-    "./appearance": {
-      "import": {
-        "types": "./dist/components/appearance/provider/index.d.ts",
-        "default": "./dist/components/appearance/provider/index.mjs"
-      },
-      "require": {
-        "types": "./dist/components/appearance/provider/index.d.cts",
-        "default": "./dist/components/appearance/provider/index.cjs"
-      }
-    },
-    "./appearance/server": {
-      "import": {
-        "types": "./dist/components/appearance/provider/server.d.ts",
-        "default": "./dist/components/appearance/provider/server.mjs"
-      },
-      "require": {
-        "types": "./dist/components/appearance/provider/server.d.cts",
-        "default": "./dist/components/appearance/provider/server.cjs"
-      }
-    },
     "./styles.css": "./dist/react.css"
   },
   "scripts": {
@@ -65,6 +41,7 @@
   },
   "devDependencies": {
     "@microsoft/api-extractor": "^7.58.9",
+    "@phosphor-icons/react": "^2.1.10",
     "@storybook/addon-a11y": "^10.1.10",
     "@storybook/addon-docs": "^10.1.10",
     "@storybook/react-vite": "^10.1.10",
@@ -80,10 +57,6 @@
     "vite-plugin-dts": "^5.1.2"
   },
   "dependencies": {
-    "@nxds/core": "workspace:*",
-    "@nxds/tailwind": "workspace:*",
-    "@phosphor-icons/react": "^2.1.10",
-    "@radix-ui/react-separator": "^1.1.8",
     "@radix-ui/react-slot": "^1.2.4",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",

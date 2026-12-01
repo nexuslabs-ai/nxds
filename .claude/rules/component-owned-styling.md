@@ -1,26 +1,19 @@
 # Component-Owned Styling
 
-A component's appearance and behaviour live in its own file. The generated
-theme (`packages/tailwind/nxds.css`, emitted by `packages/core/scripts/`)
-supplies the vocabulary — tokens and utilities — and never targets a component.
+A component's appearance and behaviour live in its own file. The theme
+(`packages/react/src/index.css`) supplies the vocabulary — tokens and
+utilities — and never targets a component.
 
 ## What the Theme May Define
 
-- **Tokens** — `@theme` scales, `:root` / `.dark` custom properties, and
-  runtime mode blocks keyed on document-level attributes (`[data-density]`).
+- **Tokens** — `@theme` variables, which Tailwind emits as `--nx-*`.
 - **Utilities** — `@utility` definitions, named for what they do, not who uses
-  them (`autofill-bg-*`, not `input-autofill`). State lives in the component's
-  class (`nx:disabled:autofill-bg-disabled`), not inside the utility.
-- **`.dark { color-scheme: dark }`** — the one real property, under the `.dark`
-  switch nxds shares with its host.
+  them (`typography-label-default`, not `button-label`). State lives in the
+  component's class (`nx:disabled:bg-primary-disabled`), not inside the
+  utility.
 
-Everything else the theme emits is an `nx:` utility or an `--nx-*` variable.
-That is what lets nxds sit inside any app without restyling it.
-
-The provider's preference CSS follows the same rule, with one exception: the
-reduce motion, pointer cursor and font smoothing toggles apply to the whole
-page when the user turns them on. They are app-wide settings nxds offers its
-host, and while one is on the host cannot opt a single element out of it.
+Everything the theme emits is an `nx:` utility or an `--nx-*` variable. That is
+what lets nxds sit inside any app without restyling it.
 
 ## What the Theme Must Not Define
 
@@ -50,12 +43,7 @@ loads no Preflight, so a missing reset shows in the stories.
 
 ## Enforcement
 
-`packages/core/src/lib/generated-css-scope.test.ts` compiles `nxds.css` with
-every `nx:` class the components use, and fails on any rule that selects outside
-`nx:` classes and variable scopes, any global declaration that is not `--nx-*`,
-or an unprefixed keyframe other than Tailwind's own. `touches the host page only for the toggles the user
-turns on` in `packages/core/src/lib/appearance-model.test.ts` guards the
-appearance preference CSS. Review the rest: reject any `data-slot`, `data-variant` or
-`class~=` selector in the `packages/core/scripts/` emitters. Separately, `registers every emitted custom utility`
-in `packages/react/src/lib/utils.test.ts` fails when a new `@utility` is not
-registered with `cn()`.
+Review: reject any `data-slot`, `data-variant` or `class~=` selector, and any
+element or unprefixed rule, in `packages/react/src/index.css`. Separately,
+`registers every custom utility` in `packages/react/src/lib/utils.test.ts` fails
+when a new `@utility` is not registered with `cn()`.

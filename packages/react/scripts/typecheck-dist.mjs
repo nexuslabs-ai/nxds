@@ -21,12 +21,6 @@ export const button: number = Button;`,
   './utils': `import { cn } from '@nxds/react/utils';
 // @ts-expect-error proves the utils entry is not any.
 export const merged: number = cn('nx:flex');`,
-  './appearance': `import { NxdsAppearanceProvider } from '@nxds/react/appearance';
-// @ts-expect-error proves the appearance entry is not any.
-export const provider: number = NxdsAppearanceProvider;`,
-  './appearance/server': `import { createNxdsAppearanceScript } from '@nxds/react/appearance/server';
-// @ts-expect-error proves the appearance server entry is not any.
-export const script: number = createNxdsAppearanceScript;`,
 };
 
 const { exports } = JSON.parse(

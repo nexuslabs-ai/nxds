@@ -23,13 +23,12 @@ Deterministically turn one shadcn/ui component into a first-class nxds component
 
 The authoritative rules live in `.claude/rules/*.md`. This guide orchestrates them; it never copies the token tables inline (that would drift from the source). Open a rule file when the Reflex Check points you at it.
 
-| Rule                                                                                                                                                                                                     | What it owns                                                                |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| `shadcn-divergences.md`                                                                                                                                                                                  | **THE** shadcn→nxds token mapping, sizing, data-attrs, focus, checklist     |
-| `base-*.json` (surface/nav tokens)                                                                                                                                                                       | Surface/elevation tokens (container/popover/overlay), the `nav-*` namespace |
-| `testing-react.md`                                                                                                                                                                                       | Required stories, play-fns, a11y, and story coverage audit                  |
-| `packages/core/tokens/`                                                                                                                                                                                  | Token names — verify a token exists before using it                         |
-| `code-quality.md`, `composition-over-render-props.md`, `extract-inline-handlers.md`, `guard-clauses.md`, `useeffect-escape-hatch.md`, `code-comments.md`, `no-follow-up-deferral.md`, `project-stage.md` | General code discipline                                                     |
+| Rule                                                                                                                                                                                                     | What it owns                                                            |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `shadcn-divergences.md`                                                                                                                                                                                  | **THE** shadcn→nxds token mapping, sizing, data-attrs, focus, checklist |
+| `testing-react.md`                                                                                                                                                                                       | Required stories, play-fns, a11y, and story coverage audit              |
+| `packages/react/src/index.css`                                                                                                                                                                           | Token names — verify a token exists before using it                     |
+| `code-quality.md`, `composition-over-render-props.md`, `extract-inline-handlers.md`, `guard-clauses.md`, `useeffect-escape-hatch.md`, `code-comments.md`, `no-follow-up-deferral.md`, `project-stage.md` | General code discipline                                                 |
 
 ## Input
 
@@ -73,7 +72,6 @@ Author `{Name}.stories.tsx` per `testing-react.md`: Default, one per variant + s
 ### Step 5 — Wire
 
 - Add the dep to `packages/react/package.json` (alphabetical) → `pnpm install`.
-- Add any new internal icon to `packages/react/src/lib/icons.ts` (Phosphor).
 - `export * from './components/{name}/{name}'` in `packages/react/src/index.ts`.
 - Import another component by its file (`'../button/button'`), never its folder.
 
@@ -103,7 +101,7 @@ Read at the start; re-fire whenever a trigger lights up. The trigger is the thin
 - _Reaching for `useEffect`?_ → external systems only (subscriptions, DOM measurement); never to sync React state. (`useeffect-escape-hatch.md`)
 - _Typing `// TODO` / "for now" / "follow-up"?_ → don't. Fix in this PR, or `// TODO(#N):` against a tracked issue. (`code-comments.md`, `no-follow-up-deferral.md`)
 - _Tempted by a backcompat shim / deprecation / feature flag?_ → delete or rename in place; this is pre-production. (`project-stage.md`)
-- _A semantic token you need doesn't exist?_ → **stop and surface it.** Don't reach for a primitive or invent one; the token set is the contract. (`packages/core/tokens/`)
+- _A semantic token you need doesn't exist?_ → **stop and surface it.** Don't reach for a primitive or invent one; the token set is the contract. (`packages/react/src/index.css`)
 
 ## Definition of done
 
@@ -118,5 +116,5 @@ Read at the start; re-fire whenever a trigger lights up. The trigger is the thin
 
 ## Notes
 
-- **Spacing:** a control sizes itself with a fixed height plus numeric inline padding — mirror the archetype rather than deriving a scale. Role-named spacing utilities still exist, but only for container and layout roles; `packages/tailwind/spacing-utilities.css` is the current set. There is no `control-*` spacing family — it was dropped in #489 when every component moved to numeric spacing.
+- **Spacing:** a control sizes itself with a fixed height plus numeric inline padding — mirror the archetype rather than deriving a scale. There are no role-named spacing utilities; use Tailwind's numeric scale.
 - **Don't over-plan.** The recipe above _is_ the plan — no planning doc, no approval gate. Orient, transform, verify, report.

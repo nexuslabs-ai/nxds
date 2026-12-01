@@ -1,17 +1,9 @@
-/* Storybook-only stylesheet: render against exactly what consumers get. The
- * shipped src/index.css is utilities-only by design (tokens come from the
- * consumer's @nxds/tailwind), so Storybook layers the two the same way a
- * consumer does — tokens from @nxds/tailwind, then the shipped utilities
- * from src/index.css. Imported via CSS
- * @import (not a JS import) so the Rollup production build can resolve
- * @nxds/tailwind, whose package entry is a .css. */
+/* Storybook-only stylesheet: the shipped styles, plus the border-box sizing
+ * every host reset provides. nxds ships no reset, and components reset the
+ * browser defaults they rely on, so a missing component reset shows here. */
 @layer theme, base, components, utilities;
-@import '@nxds/tailwind';
 @import '../src/index.css';
 
-/* nxds ships no reset, and components reset the browser defaults they rely
- * on. Storybook keeps only the border-box sizing every host reset provides,
- * so a missing component reset shows here. */
 @layer base {
   *,
   ::before,
@@ -21,6 +13,3 @@
 }
 
 @source '.';
-@source '../src';
-
-@source inline('nx:text-xs');

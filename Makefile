@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := help
 
-.PHONY: help setup fresh clean dev dev-all build tokens \
+.PHONY: help setup fresh clean dev dev-all build \
         lint typecheck audit verify \
         up down serve publish
 
@@ -31,7 +31,7 @@ clean: ## Stop docs-mcp, remove build outputs + node_modules
 
 # ── Dev servers (turbo-orchestrated) ──────────────────────────────────────────
 
-dev: ## Storybook — the primary component-dev surface (builds @nxds/core first)
+dev: ## Storybook — the primary component-dev surface
 	pnpm turbo storybook --filter=@nxds/react
 
 dev-all: ## Everything: storybook + package watchers (turbo)
@@ -42,9 +42,6 @@ dev-all: ## Everything: storybook + package watchers (turbo)
 build: ## Build all packages (turbo)
 	pnpm build
 
-tokens: ## Regenerate token outputs (tailwind CSS)
-	pnpm tokens:tailwind
-
 # ── Test & quality ─────────────────────────────────────────────────────────────
 
 lint: ## ESLint — no warnings allowed
@@ -53,9 +50,7 @@ lint: ## ESLint — no warnings allowed
 typecheck: ## TypeScript check across packages
 	pnpm typecheck
 
-audit: ## Token / a11y / agent-mirror audits
-	pnpm validate:spacing-modes
-	pnpm audit:contrast
+audit: ## Agent-mirror audit
 	pnpm audit:agent-drift
 
 verify: ## Full pre-push gate: lint + format + typecheck + test + audits

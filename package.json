@@ -11,7 +11,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:unit": "vitest run --project=unit",
-    "typecheck:dist": "pnpm --filter @nxds/core typecheck:dist && pnpm --filter @nxds/react typecheck:dist && node scripts/typecheck-tailwind-dist.mjs",
+    "typecheck:dist": "pnpm --filter @nxds/react typecheck:dist",
     "test:storybook": "vitest run --project=storybook",
     "test:storybook:watch": "vitest --project=storybook",
     "test:storybook:ui": "vitest --project=storybook --ui",
@@ -21,14 +21,8 @@
     "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,md,mdx,css,yml}\" \".claude/**/*.md\"",
     "clean": "turbo run clean && rm -rf node_modules",
     "typecheck": "turbo run typecheck",
-    "tokens:tailwind": "pnpm --filter @nxds/core generate:scales && turbo run build:tailwind --filter=@nxds/core && cp packages/core/dist/tailwind/* packages/tailwind/",
     "audit:agent-drift": "node scripts/audit-agent-drift.js",
     "audit:turbo-outputs": "node scripts/audit-turbo-outputs.js",
-    "audit:contrast": "vitest run --project=unit packages/core/src/lib/derive-theme.test.ts packages/core/src/lib/contrast.test.ts -t \"legibility invariant\"",
-    "audit:colorblind": "turbo run audit:colorblind --filter=@nxds/core",
-    "audit:mode-codenames": "pnpm --filter @nxds/core audit:mode-codenames",
-    "audit:mode-distinctness": "pnpm --filter @nxds/core audit:mode-distinctness",
-    "validate:spacing-modes": "pnpm --filter @nxds/core validate:spacing-modes",
     "docs:serve": "npx @arabold/docs-mcp-server@latest server --store-path ./docs-mcp/data --protocol http --host 127.0.0.1 --port 6282",
     "docs:export": "cp ./docs-mcp/data/documents.db ./docs-mcp/documents.db && echo 'Exported docs-mcp database to docs-mcp/documents.db'",
     "docs:build": "docker build -t ghcr.io/nexuslabs-ai-bot/nxds-docs-mcp:latest ./docs-mcp",
@@ -41,7 +35,7 @@
     "docs:restore": "docker rm -f -v nxds-docs-restore >/dev/null 2>&1; docker create --name nxds-docs-restore ghcr.io/nexuslabs-ai-bot/nxds-docs-mcp:latest >/dev/null && docker cp nxds-docs-restore:/data/documents.db ./docs-mcp/data/documents.db && docker rm -v nxds-docs-restore >/dev/null && rm -f ./docs-mcp/data/documents.db-wal ./docs-mcp/data/documents.db-shm && echo 'Restored docs-mcp database from image into docs-mcp/data (stop docs:serve first)'",
     "size-limit": "size-limit",
     "changeset": "changeset",
-    "version-packages": "changeset version && pnpm --filter @nxds/core build",
+    "version-packages": "changeset version",
     "release": "pnpm turbo build && changeset publish",
     "prepare": "husky"
   },
@@ -49,30 +43,12 @@
     {
       "name": "@nxds/react (ESM)",
       "path": "packages/react/dist/index.mjs",
-      "ignore": [
-        "@nxds/core"
-      ],
       "limit": "114 kB"
     },
     {
       "name": "@nxds/react (CSS)",
       "path": "packages/react/dist/react.css",
       "limit": "30 kB"
-    },
-    {
-      "name": "@nxds/react/appearance (ESM)",
-      "path": "packages/react/dist/components/appearance/provider/index.mjs",
-      "ignore": [
-        "@nxds/core",
-        "react",
-        "react-dom"
-      ],
-      "limit": "45 kB"
-    },
-    {
-      "name": "@nxds/tailwind (nxds.css)",
-      "path": "packages/tailwind/nxds.css",
-      "limit": "13 kB"
     }
   ],
   "devDependencies": {
@@ -93,7 +69,6 @@
     "eslint-plugin-simple-import-sort": "^12.1.1",
     "globals": "^16.5.0",
     "husky": "^9.1.7",
-    "jsdom": "^27.3.0",
     "lint-staged": "^16.2.7",
     "playwright": "^1.64.1",
     "prettier": "^3.7.4",
@@ -118,17 +93,6 @@
     ],
     "*.{json,md,css}": [
       "prettier --write"
-    ],
-    "packages/core/tokens/semantic/spacing-*.json": [
-      "pnpm validate:spacing-modes",
-      "pnpm --filter @nxds/core refresh:canonical-set --check"
-    ],
-    "packages/core/tokens/primitives/{radius,borderwidth,shadow}/*.json": [
-      "pnpm validate:spacing-modes"
-    ],
-    "packages/core/tokens/**/*.json": [
-      "pnpm audit:mode-codenames",
-      "pnpm audit:mode-distinctness"
     ]
   },
   "pnpm": {

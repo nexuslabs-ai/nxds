@@ -21,9 +21,9 @@ const meta: Meta<typeof Button> = {
 Button triggers an action. Use it for short, visible labels.
 
 - Use one decorative icon slot at most: \`startIcon\` or \`endIcon\`.
-- A loading button shows only a spinner and hides its icons.
+- A loading button shows only \`...\` and hides its icons.
 - \`iconOnly\` shows only \`startIcon\` in a square button. Its text stays as the hidden name.
-- Icons are 16px at every size and density.
+- Icons are 16px at every size.
 - Stroked icons, such as Lucide, draw a 1.5px line, whatever their \`strokeWidth\`. Filled icons, such as Phosphor, keep their own line.
         `,
       },
@@ -291,8 +291,8 @@ export const Loading: Story = {
       button.querySelector('[data-slot="button-end-icon"]')
     ).not.toBeInTheDocument();
     await expect(
-      button.querySelector('[data-slot="spinner"]')
-    ).toBeInTheDocument();
+      button.querySelector('[data-slot="button-loading-indicator"]')
+    ).toHaveTextContent('...');
     await expect(loadingLabel).toBeInTheDocument();
     await expect(loadingLabel).toHaveTextContent('Submitting');
     await expect(button).toHaveAccessibleName('Submitting');
