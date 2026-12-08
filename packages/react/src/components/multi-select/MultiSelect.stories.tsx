@@ -3,7 +3,10 @@ import * as React from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
-import { expectCorners } from '../../stories/support/corner-test-utils';
+import {
+  expectCorners,
+  expectFlatSides,
+} from '../../stories/support/corner-test-utils';
 import { expectImmediateItemMotion } from '../../stories/support/motion-test-utils';
 import { Checkbox } from '../checkbox/checkbox';
 import {
@@ -547,6 +550,33 @@ export const IndicatorMatchesCheckboxAtLargerScale: Story = {
 
     await expect(indicator.width).toBe(checkbox.width);
     await expect(indicator.height).toBe(checkbox.height);
+  },
+};
+
+export const IndicatorCornersMatchCheckbox: Story = {
+  // The option box is a checkbox, so it keeps a Checkbox's corners in the roundest mode.
+  globals: { corners: '16' },
+  render: () => (
+    <div className="nx:flex nx:flex-col nx:gap-4">
+      <Checkbox aria-label="Notify me" />
+      <Frameworks defaultValues={['react']} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(document.body);
+    const checkbox = canvas.getByRole('checkbox');
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Frameworks' }));
+    const option = await body.findByRole('option', { name: 'React' });
+    const indicator = option.querySelector(
+      '[data-slot="multi-select-indicator"]'
+    )!;
+
+    await expect(getComputedStyle(indicator).borderRadius).toBe(
+      getComputedStyle(checkbox).borderRadius
+    );
+    await expectFlatSides(indicator);
   },
 };
 

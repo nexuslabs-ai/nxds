@@ -32,7 +32,7 @@ function Checkbox({ className, ...props }: CheckboxProps) {
       data-slot="checkbox"
       className={cn(
         'nx:group nx:peer nx:relative nx:isolate nx:m-3 nx:inline-flex nx:size-[calc(var(--nx-icon-glyph-default)_+_2px)] nx:shrink-0 nx:cursor-pointer nx:items-center nx:justify-center nx:p-0',
-        'nx:rounded-sm nx:border-thick nx:border-muted-foreground nx:bg-transparent nx:text-primary-foreground',
+        'nx:rounded-half-sm nx:border-thick nx:border-muted-foreground nx:bg-transparent nx:text-primary-foreground',
         'nx:transition-control',
         'nx:after:absolute nx:after:-inset-3.5 nx:after:-z-10 nx:after:rounded-full nx:after:transition-colors',
         'nx:enabled:hover:after:bg-background-hover-alpha nx:enabled:hover:data-[state=checked]:after:bg-primary-background/4 nx:enabled:hover:data-[state=indeterminate]:after:bg-primary-background/4',
