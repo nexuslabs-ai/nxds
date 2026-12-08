@@ -1,8 +1,9 @@
-import { DENSITY_OPTIONS } from '@nxds/core';
+import { CORNER_OPTIONS, DENSITY_OPTIONS, UI_SCALE_OPTIONS } from '@nxds/core';
 import { MagnifyingGlassIcon } from '@phosphor-icons/react/ssr';
 import type { Meta, StoryObj } from '@storybook/react';
 import { expect, within } from 'storybook/test';
 
+import { expectFlatSides } from '../../stories/support/corner-test-utils';
 import { expectTextFits } from '../../stories/support/story-height-test-utils';
 
 import { Kbd, KbdGroup } from './kbd';
@@ -132,6 +133,8 @@ export const WithDataAttributes: Story = {
 };
 
 const DENSITIES = DENSITY_OPTIONS.map((option) => option.value);
+const CORNERS = CORNER_OPTIONS.map((option) => option.value);
+const UI_SCALES = UI_SCALE_OPTIONS.map((option) => option.value);
 
 export const TextFitsAtEveryDensity: Story = {
   // Text is tallest at the Larger UI scale, so it fits at every smaller one.
@@ -157,6 +160,40 @@ export const TextFitsAtEveryDensity: Story = {
       );
       // The key label fits inside the border at every density.
       await expectTextFits(element);
+    }
+  },
+};
+
+export const CornersAtEveryMode: Story = {
+  render: () => (
+    <div className="nx:flex nx:flex-col nx:gap-3">
+      {UI_SCALES.map((scale) => (
+        <div key={scale} className="nx:flex nx:gap-3">
+          {CORNERS.map((corners) => (
+            <div
+              key={corners}
+              data-ui-scale={scale}
+              data-radius={corners}
+              data-testid={`cell-${scale}-${corners}`}
+              className="nx:flex nx:gap-1"
+            >
+              <Kbd>K</Kbd>
+              <Kbd>Ctrl</Kbd>
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    for (const scale of UI_SCALES) {
+      for (const corners of CORNERS) {
+        const cell = canvas.getByTestId(`cell-${scale}-${corners}`);
+        for (const key of cell.querySelectorAll('[data-slot="kbd"]')) {
+          await expectFlatSides(key);
+        }
+      }
     }
   },
 };
