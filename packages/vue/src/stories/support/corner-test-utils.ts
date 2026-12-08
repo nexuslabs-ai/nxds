@@ -14,8 +14,14 @@ export async function expectCorners(
   ]).toEqual(expected);
 }
 
-/** Checks that no corner radius of `element` reaches half its shorter side, so each side keeps a flat part. */
-export async function expectFlatSides(element: Element): Promise<void> {
+/**
+ * Checks that no corner radius of `element` reaches half its shorter side, so
+ * each side keeps a flat part. `label` names the case in the failure message.
+ */
+export async function expectFlatSides(
+  element: Element,
+  label?: string
+): Promise<void> {
   const { width, height } = element.getBoundingClientRect();
   const style = getComputedStyle(element);
   const radii = [
@@ -24,5 +30,7 @@ export async function expectFlatSides(element: Element): Promise<void> {
     style.borderBottomRightRadius,
     style.borderBottomLeftRadius,
   ].map(parseFloat);
-  await expect(Math.max(...radii)).toBeLessThan(Math.min(width, height) / 2);
+  await expect(Math.max(...radii), label).toBeLessThan(
+    Math.min(width, height) / 2
+  );
 }

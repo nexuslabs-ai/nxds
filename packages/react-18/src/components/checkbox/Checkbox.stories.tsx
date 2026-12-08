@@ -396,6 +396,8 @@ export const SizeAtEveryDensity: Story = {
 };
 
 export const CornersAtEveryMode: Story = {
+  // The cells set their own scale, so the page stays at Default.
+  globals: { uiScale: 'default' },
   render: () => (
     <div className="nx:flex nx:flex-col nx:gap-3">
       {UI_SCALES.map((scale) => (
@@ -416,13 +418,23 @@ export const CornersAtEveryMode: Story = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    const control = (scale: string, corners: string) =>
+      within(canvas.getByTestId(`cell-${scale}-${corners}`)).getByRole(
+        'checkbox'
+      );
     for (const scale of UI_SCALES) {
       for (const corners of CORNERS) {
-        const cell = canvas.getByTestId(`cell-${scale}-${corners}`);
         // A box with no flat side is a circle, which reads as a radio.
-        await expectFlatSides(within(cell).getByRole('checkbox'));
+        await expectFlatSides(
+          control(scale, corners),
+          `${scale}, corners ${corners}`
+        );
       }
     }
+    // The largest mode still rounds the box.
+    await expect(
+      parseFloat(getComputedStyle(control('default', '16')).borderTopLeftRadius)
+    ).toBeGreaterThan(0);
   },
 };
 

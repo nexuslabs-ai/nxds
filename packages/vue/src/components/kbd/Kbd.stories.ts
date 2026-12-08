@@ -180,6 +180,8 @@ export const TextFitsAtEveryDensity: Story = {
 };
 
 export const CornersAtEveryMode: Story = {
+  // The cells set their own scale, so the page stays at Default.
+  globals: { uiScale: 'default' },
   render: () => ({
     components: { Kbd },
     setup: () => ({ scales: UI_SCALES, modes: CORNERS }),
@@ -203,14 +205,24 @@ export const CornersAtEveryMode: Story = {
   }),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    const key = (scale: string, corners: string, text: string) =>
+      within(canvas.getByTestId(`cell-${scale}-${corners}`)).getByText(text);
     for (const scale of UI_SCALES) {
       for (const corners of CORNERS) {
-        const cell = canvas.getByTestId(`cell-${scale}-${corners}`);
-        for (const key of cell.querySelectorAll('[data-slot="kbd"]')) {
-          await expectFlatSides(key);
+        for (const text of ['K', 'Ctrl']) {
+          await expectFlatSides(
+            key(scale, corners, text),
+            `${text}, ${scale}, corners ${corners}`
+          );
         }
       }
     }
+    // The largest mode still rounds the key.
+    await expect(
+      parseFloat(
+        getComputedStyle(key('default', '16', 'K')).borderTopLeftRadius
+      )
+    ).toBeGreaterThan(0);
   },
 };
 
