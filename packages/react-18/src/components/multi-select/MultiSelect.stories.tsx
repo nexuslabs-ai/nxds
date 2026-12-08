@@ -3,6 +3,10 @@ import * as React from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
+import {
+  expectCorners,
+  expectFlatSides,
+} from '../../stories/support/corner-test-utils';
 import { expectImmediateItemMotion } from '../../stories/support/motion-test-utils';
 import { Checkbox } from '../checkbox/checkbox';
 import {
@@ -549,6 +553,33 @@ export const IndicatorMatchesCheckboxAtLargerScale: Story = {
   },
 };
 
+export const IndicatorCornersMatchCheckbox: Story = {
+  // The option box is a checkbox, so it keeps a Checkbox's corners in the roundest mode.
+  globals: { corners: '16' },
+  render: () => (
+    <div className="nx:flex nx:flex-col nx:gap-4">
+      <Checkbox aria-label="Notify me" />
+      <Frameworks defaultValues={['react']} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(document.body);
+    const checkbox = canvas.getByRole('checkbox');
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Frameworks' }));
+    const option = await body.findByRole('option', { name: 'React' });
+    const indicator = option.querySelector(
+      '[data-slot="multi-select-indicator"]'
+    )!;
+
+    await expect(getComputedStyle(indicator).borderRadius).toBe(
+      getComputedStyle(checkbox).borderRadius
+    );
+    await expectFlatSides(indicator);
+  },
+};
+
 export const AllVariants: Story = {
   render: () => (
     <div className="nx:grid nx:w-[720px] nx:grid-cols-2 nx:gap-4">
@@ -570,4 +601,22 @@ export const AllVariants: Story = {
       />
     </div>
   ),
+};
+
+export const NestedCorners: Story = {
+  globals: { corners: '12' },
+  render: Default.render,
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      canvasElement.querySelector<HTMLElement>(
+        '[data-slot="multi-select-trigger"]'
+      )!
+    );
+    await within(document.body).findAllByRole('option');
+    const command = document.querySelector(
+      '[data-slot="multi-select-content"] [data-slot="command"]'
+    )!;
+    await expectCorners(command, ['11px', '11px', '11px', '11px']);
+    await userEvent.keyboard('{Escape}');
+  },
 };

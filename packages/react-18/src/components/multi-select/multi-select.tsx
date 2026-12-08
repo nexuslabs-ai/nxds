@@ -411,12 +411,12 @@ const MultiSelectContent = React.forwardRef<
       align={align}
       sideOffset={sideOffset}
       className={cn(
-        'nx:w-(--radix-popover-trigger-width) nx:min-w-56 nx:p-0',
+        'nx:w-(--radix-popover-trigger-width) nx:min-w-56 nx:p-0 nx:nest-outer-md nx:nest-border-default nx:nest-padding-0',
         className
       )}
       {...props}
     >
-      <Command>
+      <Command className="nx:rounded-nest-corner">
         <CommandInput placeholder={searchPlaceholder} />
         <CommandList>
           <CommandEmpty>{emptyMessage}</CommandEmpty>
@@ -491,7 +491,7 @@ const MultiSelectItem = React.forwardRef<
         aria-hidden="true"
         data-slot="multi-select-indicator"
         className={cn(
-          'nx:flex nx:size-icon-glyph-default nx:shrink-0 nx:items-center nx:justify-center nx:rounded-sm nx:border-default nx:transition-colors',
+          'nx:flex nx:size-icon-glyph-default nx:shrink-0 nx:items-center nx:justify-center nx:rounded-half-sm nx:border-default nx:transition-colors',
           selected
             ? 'nx:border-transparent nx:bg-primary-background nx:text-primary-foreground'
             : 'nx:border-border-default nx:bg-background'
