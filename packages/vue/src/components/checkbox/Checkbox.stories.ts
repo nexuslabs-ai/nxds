@@ -1,8 +1,9 @@
-import { DENSITY_OPTIONS } from '@nxds/core';
+import { CORNER_OPTIONS, DENSITY_OPTIONS, UI_SCALE_OPTIONS } from '@nxds/core';
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import { ref, useId } from 'vue';
 
+import { expectFlatSides } from '../../stories/support/corner-test-utils';
 import { expectInsideBorder } from '../../stories/support/story-height-test-utils';
 import { Label } from '../label';
 
@@ -368,6 +369,8 @@ export const WithDataAttributes: Story = {
 };
 
 const DENSITIES = DENSITY_OPTIONS.map((option) => option.value);
+const CORNERS = CORNER_OPTIONS.map((option) => option.value);
+const UI_SCALES = UI_SCALE_OPTIONS.map((option) => option.value);
 const STROKES = ['fine', 'normal', 'strong'] as const;
 
 export const SizeAtEveryDensity: Story = {
@@ -404,6 +407,38 @@ export const SizeAtEveryDensity: Story = {
         control.querySelector('[data-slot="checkbox-check"]')!,
         control
       );
+    }
+  },
+};
+
+export const CornersAtEveryMode: Story = {
+  render: () => ({
+    components: { Checkbox },
+    setup: () => ({ scales: UI_SCALES, modes: CORNERS }),
+    template: `
+      <div class="nx:flex nx:flex-col nx:gap-3">
+        <div v-for="scale in scales" :key="scale" class="nx:flex nx:gap-3">
+          <div
+            v-for="corners in modes"
+            :key="corners"
+            :data-ui-scale="scale"
+            :data-radius="corners"
+            :data-testid="'cell-' + scale + '-' + corners"
+          >
+            <Checkbox :aria-label="'Corners ' + corners + ', ' + scale" />
+          </div>
+        </div>
+      </div>
+    `,
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    for (const scale of UI_SCALES) {
+      for (const corners of CORNERS) {
+        const cell = canvas.getByTestId(`cell-${scale}-${corners}`);
+        // A box with no flat side is a circle, which reads as a radio.
+        await expectFlatSides(within(cell).getByRole('checkbox'));
+      }
     }
   },
 };

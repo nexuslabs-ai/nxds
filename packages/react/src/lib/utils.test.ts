@@ -296,6 +296,10 @@ describe('cn', () => {
     );
   });
 
+  it('lets a radius class replace rounded-half-*', () => {
+    expect(cn('nx:rounded-half-sm', 'nx:rounded-md')).toBe('nx:rounded-md');
+  });
+
   /* eslint-disable @nxds/nx-class-conventions -- the raw atomics are the
      subject under test: they are what the composite has to displace. */
   it.each([

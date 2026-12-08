@@ -1605,8 +1605,9 @@ const nestEdge = (...edges) =>
  * `nest-padding-*` too, and the items use `rounded-{side}-nest-corner` on the
  * corners that touch the container's corners: outer − border − padding, never
  * below the minimum. Both round to whole pixels. `rounded-half-*` is half a
- * radius step, and `rounded-half-nest` half the minimum, for a part inside an
- * item.
+ * radius step, for a small box of a fixed size (Checkbox, Kbd) or a part
+ * inside an item. `rounded-half-nest` is half the minimum, for a part inside
+ * an item.
  *
  * A vertical list uses `nest-edges-y` and a horizontal one `nest-edges-x`, and
  * its items use `rounded-nest-edges`: the first and last item of the list, or

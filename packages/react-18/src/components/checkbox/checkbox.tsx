@@ -39,7 +39,7 @@ const Checkbox = React.forwardRef<
       data-slot="checkbox"
       className={cn(
         'nx:group nx:peer nx:relative nx:target-24 nx:inline-flex nx:size-icon-glyph-default nx:shrink-0 nx:items-center nx:justify-center nx:p-0',
-        'nx:rounded-sm nx:border-default nx:border-border-default nx:bg-container',
+        'nx:rounded-half-sm nx:border-default nx:border-border-default nx:bg-container',
         'nx:transition-control',
         'nx:focus-visible:outline-2 nx:focus-visible:outline-focus-default',
         'nx:aria-invalid:border-error-border nx:aria-invalid:focus-visible:outline-focus-error',
