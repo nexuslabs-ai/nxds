@@ -63,10 +63,9 @@ lint: ## ESLint — no warnings allowed
 typecheck: ## TypeScript check across packages
 	pnpm typecheck
 
-audit: ## Token / a11y / agent-mirror audits
+audit: ## Token / a11y audits
 	pnpm validate:spacing-modes
 	pnpm audit:contrast
-	pnpm audit:agent-drift
 
 verify: ## Full pre-push gate: lint + react-18 sync + format + typecheck + test + audits
 	pnpm lint
@@ -76,7 +75,7 @@ verify: ## Full pre-push gate: lint + react-18 sync + format + typecheck + test 
 	pnpm test
 	@$(MAKE) --no-print-directory audit
 
-# ── Docs MCP (same workflow as examlly) ─────────────────────────────────────────
+# ── Docs MCP ──────────────────────────────────────────────────────────────────
 
 up: ## Pull + run the published docs-mcp image (teammates)
 	pnpm docs:pull

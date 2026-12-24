@@ -15,7 +15,7 @@ Exception: the finding maps to an **existing tracked issue or milestone** in Git
 - Silent skipping of minor issues during a `pr-fix` pass
 - New `// TODO:` comments that don't point at a tracked issue (see `code-comments.md`)
 
-## For Reviewers (`pr-review` / `pr-review-follow-up`)
+## For Reviewers (`pr-review`)
 
 If a finding is worth the comment, it is worth a fix in this PR. Do not phrase findings as "defer" unless you can cite the follow-up's issue number.
 
@@ -28,4 +28,4 @@ If a finding is worth the comment, it is worth a fix in this PR. Do not phrase f
 
 ## Terminology
 
-"Follow-up review" (the `--follow-up` flag on `/pr-review`, and the `pr-review-follow-up` skill) means **re-reviewing the same PR after pushed changes** — not deferring issues to a new PR. That workflow is unaffected by this rule.
+"Follow-up review" (the `--follow-up` flag on `/pr-review`) means **re-reviewing the same PR after pushed changes** — not deferring issues to a new PR. That workflow is unaffected by this rule.

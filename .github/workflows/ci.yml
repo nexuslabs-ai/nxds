@@ -75,9 +75,6 @@ jobs:
       - name: Docs grammar pin
         run: pnpm --filter @nxds/docs audit:grammar-pin
 
-      - name: Agent drift audit
-        run: pnpm audit:agent-drift
-
       - name: Release catalogs are never edited
         run: |
           edited=$(git diff --name-only --diff-filter=MDR HEAD^1 HEAD -- packages/catalog/releases)

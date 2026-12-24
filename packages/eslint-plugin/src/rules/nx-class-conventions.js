@@ -1,9 +1,5 @@
-// Enforces the nx: Tailwind class conventions from
-// `.claude/rules/shadcn-divergences.md` on
-// class strings (string literals and template literals). Ported from the
-// former `.claude/hooks/lint-nx-prefix.mjs` Claude hook so the checks run in
-// `pnpm lint` and the pre-commit hook for every contributor — not only on
-// in-session Claude edits.
+// Enforces the nx: Tailwind class conventions on class strings (string
+// literals and template literals).
 
 export const RAW_FONT_WEIGHTS = [
   'thin',

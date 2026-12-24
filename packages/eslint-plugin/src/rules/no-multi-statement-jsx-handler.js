@@ -1,7 +1,7 @@
-// Enforces `.claude/rules/extract-inline-handlers.md`: inline JSX handler
-// props with 3+ statements, or containing a callback-object argument (e.g.,
-// `mutation.mutate(input, { onSuccess, onError })`), must be extracted to a
-// named function above `return`. One- and two-statement handlers stay inline.
+// Inline JSX handler props with 3+ statements, or containing a callback-object
+// argument (e.g., `mutation.mutate(input, { onSuccess, onError })`), must be
+// extracted to a named function above `return`. One- and two-statement handlers
+// stay inline.
 
 const HANDLER_NAME = /^on[A-Z]/;
 

@@ -1,117 +1,46 @@
-# Testing Rules - Core Philosophy
+# Testing
 
-> This file sets what nxds tests and the principles every test follows.
-> For story patterns, see [testing-react.md](testing-react.md).
+A test earns its place by catching something a real user of the code would notice. If nobody would notice, don't write it.
 
-## Scope
+## Test what is exported, the way it is used
 
-A test earns its place only when it pins behaviour a consumer of the design system would see. nxds has exactly six kinds:
+- Test only what the code exports, through those exports: its functions, components, props, events, commands or endpoints.
+- Know who uses them. It is the developer who calls them, the person using the finished product, or both. Every test acts as one of them, doing something they would really do, and checks what they get back.
+- Never test how it works inside: private functions, internal state, call order or file layout. If a refactor breaks a test but nothing changes for the user, the test was wrong.
+- An internal helper has no tests of its own. The exports that use it cover it.
+- When code is built in layers, test a behaviour in the layer that owns it. The layers above only prove that they are connected to it.
 
-| Kind                  | Lives in                                         | Pins                                                                                                                                                                                                                                                                             |
-| --------------------- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Component stories** | `packages/{react,vue}/src/**/*.stories.{tsx,ts}` | Component behaviour and accessibility, via `play` functions and the axe check on every story                                                                                                                                                                                     |
-| **Core engine**       | `packages/core/src/lib/*.test.ts`                | Derived-theme contrast and legibility, colour-blind separation, registry/engine agreement, first-paint script, perceptual-ramp shade grid, token catalogue agreement with the generated CSS, compiled CSS scope (only `nx:` classes and `--nx-*` variables), token-file manifest |
-| **`cn` merge**        | `packages/react/src/lib/utils.test.ts`           | `cn` resolving conflicts between nxds `nx:` utilities                                                                                                                                                                                                                            |
-| **ESLint rules**      | `packages/eslint-plugin/__tests__/*.test.js`     | Each published rule reports what it should, and nothing else                                                                                                                                                                                                                     |
-| **Parity**            | `parity/**/*.test.ts`                            | Each `@nxds/vue` component matching its `@nxds/react` reference, and the files Vue copies from React staying identical. A check compares the two packages with each other, never with a frozen copy                                                                              |
-| **CLI**               | `packages/cli/__tests__/*.test.ts`               | `nxds-cli` run against a throwaway app and a local registry built from a committed release: files written, kept and merged, conflict markers, exit codes, `--json` output. Assert on file contents and results, never a frozen tree                                              |
+## Cover every way it is really used
 
-Components are tested through stories — see [testing-react.md](testing-react.md) — and the parity tests hold each Vue component to its React reference. A component's `X.stories.tsx` also ships to apps through `nxds-cli`, so what passes only in this repo goes in `X.test.stories.tsx`. The same React stories also run on React 18 against the generated `packages/react-18` — see [react-18.md](react-18.md). The other five run under Vitest's `unit` project and import from `vitest` directly, except the rendered parity check in `parity/browser/`, which runs in the `parity` browser project.
+List the ways people will use the export before you write anything:
 
-## What We Don't Test
+- each option, and the options that affect one another
+- each state, and each change of state while it is in use
+- used alone, nested, repeated, and wrapped or extended by someone else's code
+- every way to operate it: mouse, touch, keyboard and assistive technology
+- empty, very long, missing and wrong input
+- actions that are repeated, interrupted or out of order, and work that is slow or fails
+- every environment it ships to
 
-- **No snapshot tests.** No `toMatchSnapshot` / `toMatchInlineSnapshot`, and no frozen output fixtures compared with `toEqual`. Assert the property that matters — a contrast floor, a merge result, a reported lint error — not the exact output.
-- **No app tests.** `apps/docs` is a demo surface, not the design system.
-- **No tests for repo scripts.** Audits and generators in `scripts/` and `packages/*/scripts/` get no tests of their own: the ones CI runs prove themselves by running, and a freshness check covers generated output. The rest are reviewed, not gated.
-- **No hook tests.** A hook is covered by the stories of the components that use it.
+Then cover the list with as few tests as you can. One realistic task often covers several entries. Drop an entry if nobody would do it, or if it can't behave differently from one you already have.
 
-## Core Philosophy
+## Tests not to write
 
-```
-┌─────────────────────────────────────────────────────────────────┐
-│  INPUT (real data)  →  SYSTEM UNDER TEST  →  OUTPUT (expected)  │
-│                                                                 │
-│  Tests validate: "Does the output match what we expect?"        │
-│  Tests DO NOT focus on: internal method calls, line coverage    │
-└─────────────────────────────────────────────────────────────────┘
-```
+- A test that repeats what the type checker, the linter, the framework or another test already proves.
+- A test of the obvious, such as a value being passed along or something rendering without an error.
+- A snapshot, or any frozen copy of the output.
+- A test that only checks its own mocks.
+- A test written to raise coverage.
 
-**Given input X, expect output Y** — a seed colour in, a legible theme out; source code in, a lint report out; a user action in a story, a visible result out.
+## Write tests people can trust
 
-## Principles
+- Use the real code and realistic data. Replace only what is slow, unpredictable or outside the project, such as the network or the clock.
+- Find things the way the user does, by name, label or role.
+- Check the result that matters, not every detail around it.
+- Make each test stand alone and give the same result every time. Wait for a condition, never for a fixed time.
+- Name the test after what the user is doing: "saving a form sends it once, however often Save is pressed".
+- Don't skip a test, retry it, loosen it or raise its timeout to make it pass. Find out what is wrong.
 
-1. **Result validation over code coverage** — 90% coverage with bad assertions is worse than 60% coverage with good assertions
-2. **Real inputs over synthetic data** — Use real seed colours, real component code, genuine user flows
-3. **Partial matching over exact equality** — Assert on the fields you care about, not every byte
-4. **Determinism is non-negotiable** — If a test can fail randomly, it's broken
-5. **Stub the browser, not nxds** — Replace a browser API the environment lacks (e.g. `matchMedia`); never mock nxds's own functions
-6. **Test behavior, not implementation** — Tests shouldn't break when you refactor internals
-7. **One reason to fail** — Each test should fail for exactly one reason
+## Check the test
 
-## Assertion Patterns
-
-### Partial Matching (Preferred)
-
-```typescript
-// Good - assert on what matters
-expect(result).toMatchObject({
-  success: true,
-  data: { name: 'Button' },
-});
-
-// Bad - exact matching breaks on irrelevant changes
-expect(result).toEqual(fullExpectedObject);
-```
-
-### Thresholds Over Exact Values
-
-```typescript
-// Good - pins the behaviour: text clears its contrast floor
-expect(apcaLcForPair(map, pair)).toBeGreaterThanOrEqual(
-  TIER_THRESHOLDS[pair.tier]
-);
-
-// Bad - pins today's output: any intended colour change fails the test
-expect(map['--nx-color-foreground']).toBe('oklch(0.2 0 0)');
-```
-
-### Error Assertions
-
-```typescript
-// Good - checks the diagnostic, not just that something threw
-expect(() => adjustContrast('not-a-color')).toThrow(
-  /cannot parse input 'not-a-color'/
-);
-```
-
-## Anti-Patterns to Avoid
-
-- Tests that pass but don't actually verify behavior
-- Snapshots, or frozen fixtures that stand in for one
-- Mocking internal implementation details
-- Exact equality when partial matching or a threshold would suffice
-- Tests that depend on execution order
-- Flaky tests with `retry` or `timeout` workarounds
-- `skip` or `only` committed to codebase
-- Magic numbers in assertions without explanation
-
-## Running Tests
-
-```bash
-pnpm test               # Run all tests (unit + storybook)
-pnpm test:unit          # Core engine, cn merge, ESLint rules, parity, CLI
-pnpm test:storybook     # Every story's play function, and rendered parity, in a real browser
-```
-
-The parity prop contract reads `@nxds/core`'s built types. Run `pnpm --filter @nxds/core build` before `pnpm test:unit` on a fresh checkout.
-
-## Do Not
-
-- Add a test outside the six kinds in [Scope](#scope)
-- Take snapshots
-- Focus on line coverage over result correctness
-- Use synthetic `foo`/`bar` test data
-- Mock internal functions
-- Write flaky tests and add retries
-- Commit `skip` or `only`
-- Assert on unstable values (timestamps, random IDs)
+Break the behaviour, watch the test fail for the right reason, then put the behaviour back. Delete a test that can't fail.
