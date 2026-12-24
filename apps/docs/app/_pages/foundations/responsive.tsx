@@ -6,8 +6,6 @@ import { SectionHeading } from '../../_components/Heading';
  * declarative `<Show>` / `<Hide>` primitives, and the decision tree for which
  * responsive mechanism to reach for. Static spec; the breakpoints are
  * rem-based so they track the user's font-size preference, not the picker.
- *
- * Source: .claude/rules/responsive.md.
  */
 
 export const description =

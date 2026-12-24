@@ -1,10 +1,10 @@
-// Enforces `.claude/rules/composition-over-render-props.md`: component props
-// should not be typed as render callbacks (`(...) => ReactNode`), component
-// references (`ComponentType<...>`, `FC<...>`), or unions thereof. Event
-// handler props (`onClick`, `onSubmit`, ...) return data, not JSX, and are
-// exempt. So is a prop whose JSDoc carries `@thirdPartyShape <reason>`: a
-// third-party API mandates its shape. It is a plain tag, not an
-// `eslint-disable`, so copied source lints clean in apps without this plugin.
+// Component props should not be typed as render callbacks
+// (`(...) => ReactNode`), component references (`ComponentType<...>`,
+// `FC<...>`), or unions thereof. Event handler props (`onClick`, `onSubmit`,
+// ...) return data, not JSX, and are exempt. So is a prop whose JSDoc carries
+// `@thirdPartyShape <reason>`: a third-party API mandates its shape. It is a
+// plain tag, not an `eslint-disable`, so copied source lints clean in apps
+// without this plugin.
 //
 // Known scope gaps — these patterns sneak through the AST visitors below and
 // must be caught by code review:

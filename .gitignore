@@ -52,8 +52,7 @@ debug-storybook.log
 CLAUDE.local.md
 **/CLAUDE.local.md
 
-# MCP / AI tool configs (may contain credentials)
-.mcp.json
+# AI tool configs (may contain credentials)
 opencode.json
 
 # Playwright MCP (local browser session logs/snapshots)

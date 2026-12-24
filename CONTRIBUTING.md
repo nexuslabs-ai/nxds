@@ -14,7 +14,7 @@ Project overview lives in [`README.md`](README.md). This is the day-to-day handb
 
 ## AI tools
 
-AI tools are welcome. nxds ships skills for them. You're responsible for everything you submit, so read it, run it and be ready to explain it in review.
+AI tools are welcome. The agents, skills and rules in `.claude/` are for Claude Code. You're responsible for everything you submit, so read it, run it and be ready to explain it in review.
 
 - A person stands behind every PR, issue and comment. Don't let an agent open or post anything on its own.
 - For a `good first issue`, comment first and wait to be assigned. We close PRs for issues assigned to someone else.
@@ -68,7 +68,7 @@ Pick the surface you're working on — each is one `make` command that turbo orc
 
 > **The docs site's generated inputs come from the turbo graph**, not from its package scripts, and none of them are committed: `apps/docs/turbo.json` puts `generate:manifest` (the page manifest and its loader map), `generate:demos` (the docs code generated from every story tagged `docs`, under `__generated__/`), `@nxds/catalog#generate:catalog` (the install catalog the docs and the `nxds` CLI share) and `generate:props` (the per-component props JSON that `PropsTable` reads) ahead of both `build` and `dev`, and the two the TypeScript graph imports — `generate:manifest` and `generate:demos` — ahead of `typecheck`. `make build`, `make docs` and `make typecheck` get them. `PropsTable` reads the props JSON on each request, so after changing a component's props or JSDoc during `make docs`, rerun `pnpm --filter @nxds/docs generate:props` and reload — no restart. A bare `pnpm --filter @nxds/docs dev` runs only the docs-story watcher: on a clean checkout there is no page manifest, demo index or install catalog, so start the docs with `make docs`.
 
-If you use Claude Code or Codex, run **`make up`** so the docs-MCP is available to them (see [AI Documentation MCP](#ai-documentation-mcp-nxds-docs-mcp)).
+If you use Claude Code, run **`make up`** so the docs-MCP is available to it (see [AI Documentation MCP](#ai-documentation-mcp-nxds-docs-mcp)).
 
 ## Before you push
 
@@ -109,25 +109,18 @@ documentation, `argTypes` makes it an interactive playground, its `play`
 function runs as a behaviour test in real Chromium, and addon-a11y runs
 axe-core against it with `test: 'error'` so any violation fails.
 
-You don't write a separate `*.test.tsx` for a component. That's not a stylistic
-preference — the `unit` project's `include` list in `vitest.config.ts` is one
-glob per non-story row of [`.claude/rules/testing.md`](.claude/rules/testing.md)
-§ Scope, and a component test file matches none of them.
+You don't write a separate `*.test.tsx` for a component: no Vitest project picks
+one up.
 
 Outside stories, five kinds of unit test exist, all under the `unit` project
 (jsdom): the core engine's behaviour (`packages/core/src/lib`), the nxds `cn`
 merge (`packages/react/src/lib/utils.test.ts`), the ESLint plugin's rules
-(`packages/eslint-plugin/__tests__`), and cross-framework parity (`parity/`,
-see [`cross-stack-parity.md`](.claude/rules/cross-stack-parity.md)), and `nxds-cli`
+(`packages/eslint-plugin/__tests__`), React and Vue parity (`parity/`), and `nxds-cli`
 run against a throwaway app (`packages/cli/__tests__`). Apps, repo scripts and hooks have no
 tests of their own, and nothing uses snapshots.
 
-The spec lives in the rules, not here — what earns a test and what is
-deliberately out of scope in
-[`testing.md`](.claude/rules/testing.md), and the stories a component ships plus
-the play-function patterns in
-[`testing-react.md`](.claude/rules/testing-react.md). Read those before adding
-coverage; this section is orientation only.
+What earns a test, and how to write one, is in
+[`testing.md`](.claude/rules/testing.md). Read it before you add a test.
 
 ### Running tests
 
@@ -139,6 +132,8 @@ coverage; this section is orientation only.
 | `pnpm test:unit`         | unit only — core engine, `cn` merge, ESLint rules, parity                                   |
 | `pnpm test:storybook`    | every React and Vue story's play function, and rendered parity, in a real browser           |
 | `pnpm test:storybook:ui` | **debugger** — Vitest's interactive UI when a play function fails                           |
+
+On a fresh checkout, run `pnpm --filter @nxds/core build` before `pnpm test:unit`. The parity tests read its built types.
 
 The first storybook-project run launches Storybook in the background — the cold start takes a few extra seconds.
 
@@ -170,7 +165,7 @@ The docs page at `nxds.dev/blocks/{slug}` is generated from the folder. Blocks h
 4. Add its slug to `planned` in [`parity/parity.ts`](parity/parity.ts), so the parity tests expect Vue to follow.
 5. Tag at least one story `docs`. The component's page at `nxds.dev/components/{name}` is generated from those stories.
 
-Style it with semantic tokens and the `nx:` prefix, and put `data-slot` on every element. To port a shadcn/ui component, map its classes with [`shadcn-divergences.md`](.claude/rules/shadcn-divergences.md). `pnpm lint` catches most mistakes.
+Style it with semantic tokens and the `nx:` prefix, and put `data-slot` on every element. In a component ported from shadcn/ui, `card` colors become `container`, `destructive` colors become `error`, and `accent` becomes the hover token of the surface it sits on. `pnpm lint` catches most mistakes.
 
 ### Before you open the PR
 
@@ -178,7 +173,7 @@ Style it with semantic tokens and the `nx:` prefix, and put `data-slot` on every
 2. Run `pnpm changeset` and pick `@nxds/react` with a `minor` bump.
 3. Run `make verify`.
 
-The stories a component ships are listed in [`testing-react.md`](.claude/rules/testing-react.md). Read it before you write the stories. `nxds-cli` copies `{Name}.stories.tsx` into apps, so a check that passes only with our classes or sizes goes in `{Name}.test.stories.tsx`.
+`nxds-cli` copies `{Name}.stories.tsx` into apps, so a check that passes only with our classes or sizes goes in `{Name}.test.stories.tsx`.
 
 ## Change a token
 
@@ -201,7 +196,7 @@ A spacing value outside the canonical step set fails the pre-commit hook and CI.
 
 ## AI Documentation MCP (nxds-docs-mcp)
 
-A local documentation server keeps Claude Code and Codex on the exact library versions used here (React 19, Tailwind v4, Storybook 10, Vitest 4, Radix, recharts 3, TanStack Form, …) instead of stale training data. It ships as a pre-indexed Docker image, so there's nothing to scrape locally.
+A local documentation server keeps Claude Code on the exact library versions used here (React 19, Tailwind v4, Storybook 10, Vitest 4, Radix, recharts 3, TanStack Form, …) instead of stale training data. It ships as a pre-indexed Docker image, so there's nothing to scrape locally.
 
 ### Teammates — use it
 
@@ -211,7 +206,7 @@ Requires Docker. One command brings it up:
 make up           # pull the published image + run it at http://localhost:6282
 ```
 
-`.mcp.json` connects Claude Code and `.codex/config.toml` connects Codex automatically — no further setup. Stop it with `make down`. After a maintainer publishes an update, rerun `make up`.
+`.mcp.json` connects Claude Code automatically — no further setup. Stop it with `make down`. After a maintainer publishes an update, rerun `make up`.
 
 > The image is public (read-only), so `make up` pulls it anonymously — no auth needed. Registry login (`pnpm docs:login`, with the bot credentials) is only for maintainers **publishing** an update; see below.
 
@@ -240,7 +235,7 @@ The rule that mandates querying it lives in [`.claude/rules/docs-mcp.md`](.claud
 
 ## Browser MCP (chrome-devtools)
 
-`.mcp.json` and `.codex/config.toml` start `chrome-devtools-mcp`, which launches Google Chrome stable. If you don't have Chrome, or want another Chromium browser, point the server at it in its own config file. On macOS, for Brave:
+`.mcp.json` starts `chrome-devtools-mcp`, which launches Google Chrome stable. If you don't have Chrome, or want another Chromium browser, point the server at it in its own config file. On macOS, for Brave:
 
 ```json
 {
@@ -253,7 +248,7 @@ The rule that mandates querying it lives in [`.claude/rules/docs-mcp.md`](.claud
 | macOS / Linux | `$XDG_CONFIG_HOME/cd4a/config.json`, else `~/.config/cd4a/config.json`      |
 | Windows       | `%LOCALAPPDATA%\Google\cd4a\config.json`, else `~/.config/cd4a/config.json` |
 
-The file applies in every MCP client, so you don't edit the repo config. A user-level `chrome-devtools` entry in Claude Code or Codex doesn't work, because the project config wins. Make the file and its folder read-only to agents. An agent that edits the file controls the browser, its flags and the URLs it may open.
+The file applies in every MCP client, so you don't edit the repo config. A user-level `chrome-devtools` entry in Claude Code doesn't work, because the project config wins. Make the file and its folder read-only to agents. An agent that edits the file controls the browser, its flags and the URLs it may open.
 
 ---
 
@@ -320,5 +315,5 @@ To version locally without publishing (e.g. to preview the bump): `pnpm version-
 
 This handbook is the on-ramp. The canonical conventions live in [`.claude/rules/`](.claude/rules/) — there is no root `CLAUDE.md`. When this doc and a rule file disagree, the rule file wins.
 
-- [`testing-react.md`](.claude/rules/testing-react.md) — testing patterns and required stories
+- [`testing.md`](.claude/rules/testing.md) — what to test, and how
 - [`github.md`](.claude/rules/github.md) — branch naming, PR title/body conventions, posting reviews

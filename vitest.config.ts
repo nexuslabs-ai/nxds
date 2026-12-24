@@ -35,9 +35,8 @@ export default defineConfig({
     // Use projects feature (Vitest 4)
     projects: [
       // Core engine, the `cn` merge, ESLint rules, cross-framework parity and
-      // the CLI - jsdom for the first-paint script tests. One glob per
-      // non-story row of testing.md § Scope; the stories row belongs to the
-      // `storybook` projects.
+      // the CLI - jsdom for the first-paint script tests. Stories
+      // belong to the `storybook` projects.
       {
         extends: true,
         // tsup inlines the CLI's version; the CLI tests read it from source.

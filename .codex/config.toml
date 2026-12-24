@@ -1,9 +1,0 @@
-[mcp_servers.chrome-devtools]
-command = "npx"
-args = ["chrome-devtools-mcp@latest"]
-
-[mcp_servers.figma]
-url = "https://mcp.figma.com/mcp"
-
-[mcp_servers.nxds-docs-mcp]
-url = "http://localhost:6282/mcp"
